@@ -78,8 +78,12 @@ let tab = "shop", game = null, prod = null, uid = "";
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 const num = n => Math.round(n * 100) / 100;
 const fmt = n => num(n) + " " + (D ? D.c : "");
-function send(obj) { if (tg) tg.sendData(JSON.stringify(obj)); else alert("Ин саҳифаро аз дохили Telegram кушоед."); }
-function act(d) { send({a: "cb", d: d}); }
+function toBot(payload) {
+  if (!tg || !D || !D.bu) { alert("Ин саҳифаро аз дохили Telegram кушоед."); return; }
+  tg.openTelegramLink("https://t.me/" + D.bu + "?start=" + payload);
+  setTimeout(() => { try { tg.close(); } catch (e) {} }, 600);
+}
+function act(d) { toBot("a_" + d); }
 function row(k, v) { const r = el("div", "row"); r.appendChild(el("span", "k", k)); r.appendChild(el("span", "v", v)); return r; }
 function btn(text, cls, fn) { const b = el("button", "btn " + (cls || ""), text); b.onclick = fn; return b; }
 function openLink(u) { if (tg && u.indexOf("https://t.me/") === 0) tg.openTelegramLink(u); else window.open(u, "_blank"); }
@@ -206,7 +210,7 @@ function updateBuy() {
   go.disabled = !ok;
   go.textContent = !prod ? "Маҳсулотро интихоб кунед" : uid.length < 5 ? "UID-ро ворид кунед" : "Фармоиш додан — " + fmt(prod[2]);
 }
-go.onclick = () => { if (!go.disabled) send({a: "o", g: game[0], p: prod[0], u: uid}); };
+go.onclick = () => { if (!go.disabled) toBot("o_" + game[0] + "_" + prod[0] + "_" + uid); };
 
 function render() {
   app.innerHTML = "";
