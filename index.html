@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мағоза</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0f1720;--card:#1a2431;--text:#f2f5f8;--hint:#8a97a6;--accent:#2ea6ff;--ok:#2fbf71;--line:#2a3646;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#f3f5f8;--card:#fff;--text:#16202b;--hint:#6b7785;--line:#dde3ea}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:13px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px}
+.games{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid transparent;font-size:15px}
+.chip.on{border-color:var(--accent)}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);
+  color:var(--text);font-size:17px;outline:none}
+input:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 10px;text-align:center}
+.card.on{border-color:var(--ok)}
+.card .t{font-size:15px;font-weight:600;margin-bottom:6px;word-break:break-word}
+.card .p{font-size:16px;color:var(--ok);font-weight:700}
+.card .o{font-size:12px;color:var(--hint);text-decoration:line-through}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
+  background:var(--bg);border-top:1px solid var(--line)}
+button{width:100%;padding:15px;border:0;border-radius:14px;background:var(--ok);color:#fff;font-size:17px;font-weight:700}
+button:disabled{background:var(--line);color:var(--hint)}
+.empty{padding:40px 10px;text-align:center;color:var(--hint)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="bar" id="bar" hidden><button id="go" disabled>Фармоиш додан</button></div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+function decode() {
+  try {
+    let s = new URLSearchParams(location.search).get("d");
+    if (!s) return null;
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    const bytes = Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) { return null; }
+}
+
+const D = decode();
+const app = document.getElementById("app");
+const bar = document.getElementById("bar");
+const go = document.getElementById("go");
+let game = null, prod = null, uid = "";
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+const fmt = n => (Math.round(n * 100) / 100) + " " + (D ? D.c : "");
+
+function render() {
+  app.innerHTML = "";
+  app.appendChild(el("h1", "", "🛍 Мағоза"));
+  if (!D || !D.g || !D.g.length) {
+    app.appendChild(el("div", "empty", "Маълумот нест. Ба бот баргашта /start нависед."));
+    return;
+  }
+  app.appendChild(el("h2", "", "Бозӣ"));
+  const games = el("div", "games");
+  D.g.forEach(g => {
+    const c = el("div", "chip" + (game && game[0] === g[0] ? " on" : ""), g[1]);
+    c.onclick = () => { game = g; prod = null; render(); };
+    games.appendChild(c);
+  });
+  app.appendChild(games);
+
+  if (game) {
+    app.appendChild(el("h2", "", "UID-и бозингар"));
+    const inp = el("input");
+    inp.type = "text"; inp.inputMode = "numeric"; inp.placeholder = "Масалан: 14947453954";
+    inp.value = uid;
+    inp.oninput = () => { uid = inp.value.replace(/\D/g, ""); inp.value = uid; update(); };
+    app.appendChild(inp);
+
+    app.appendChild(el("h2", "", "Маҳсулот"));
+    const grid = el("div", "grid");
+    game[2].forEach(p => {
+      const c = el("div", "card" + (prod && prod[0] === p[0] ? " on" : ""));
+      c.appendChild(el("div", "t", p[1]));
+      if (p[3] > p[2]) c.appendChild(el("div", "o", fmt(p[3])));
+      c.appendChild(el("div", "p", fmt(p[2])));
+      c.onclick = () => { prod = p; render(); };
+      grid.appendChild(c);
+    });
+    app.appendChild(grid);
+  }
+  update();
+}
+
+function update() {
+  const ok = game && prod && uid.length >= 5 && uid.length <= 15;
+  bar.hidden = !game;
+  go.disabled = !ok;
+  go.textContent = !prod ? "Маҳсулотро интихоб кунед"
+    : uid.length < 5 ? "UID-ро ворид кунед"
+    : "Фармоиш додан — " + fmt(prod[2]);
+}
+
+go.onclick = () => {
+  if (go.disabled) return;
+  const payload = JSON.stringify({ g: game[0], p: prod[0], u: uid });
+  if (tg) tg.sendData(payload);
+  else alert("Ин саҳифаро аз дохили Telegram кушоед.");
+};
+
+if (D && D.u) uid = String(D.u);
+if (D && D.g && D.g.length === 1) game = D.g[0];
+render();
+</script>
+</body>
+</html>
