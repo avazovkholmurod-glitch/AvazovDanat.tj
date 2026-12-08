@@ -6,226 +6,369 @@
 <title>Мағоза</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#0f1720;--card:#1a2431;--text:#f2f5f8;--hint:#8a97a6;--accent:#2ea6ff;--ok:#2fbf71;--bad:#e5484d;--line:#2a3646}
-@media (prefers-color-scheme: light){:root{--bg:#f3f5f8;--card:#fff;--text:#16202b;--hint:#6b7785;--line:#dde3ea}}
+:root{--bg:#0d0b1f;--bg2:#171233;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.12);--text:#f4f2ff;--hint:#9d98c4;
+  --accent:#7c5cff;--accent2:#a48bff;--ok:#2fd27f;--bad:#ff5c6c;--warn:#ffb020;--line:rgba(255,255,255,.1)}
+html.light{--bg:#f2f0fb;--bg2:#e4dffa;--card:rgba(255,255,255,.85);--card2:#fff;--text:#1b1740;--hint:#6c68a0;--line:rgba(0,0,0,.08)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  padding:14px 14px calc(150px + env(safe-area-inset-bottom,0px))}
-h1{font-size:20px;margin:4px 0 12px}
-h2{font-size:13px;font-weight:600;color:var(--hint);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px}
-.games{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.chip{flex:none;padding:10px 14px;border-radius:12px;background:var(--card);border:2px solid transparent;font-size:15px}
-.chip.on{border-color:var(--accent)}
-input{width:100%;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--text);font-size:17px;outline:none}
+html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 20% -10%,var(--bg2),var(--bg) 60%) fixed;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;
+  padding:14px 14px calc(110px + env(safe-area-inset-bottom,0px))}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+h1{font-size:26px;margin:6px 0 14px;font-weight:800}
+h2{font-size:13px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.05em;margin:20px 2px 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;backdrop-filter:blur(8px)}
+.hero{background:linear-gradient(135deg,#5b3df5,#8f6bff 60%,#a98bff);border:0;color:#fff;position:relative;overflow:hidden}
+.hero .lbl{opacity:.85;font-size:14px;font-weight:600}
+.hero .amt{font-size:46px;font-weight:900;line-height:1.1;margin:6px 0 14px}
+.hero .amt small{font-size:16px;font-weight:700;opacity:.9;margin-left:6px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ava{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#c15cff);display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;color:#fff;overflow:hidden;flex:none;border:2px solid rgba(255,255,255,.35)}
+.ava img{width:100%;height:100%;object-fit:cover}
+.name{font-size:20px;font-weight:800}
+.sub{font-size:14px;color:var(--hint)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--card2);font-size:12px;font-weight:700}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:700;color:var(--text);background:var(--card2);width:100%}
+.btn.p{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn.g{background:var(--ok);color:#fff}
+.btn.w{background:rgba(255,255,255,.22);color:#fff}
+.btn:disabled{opacity:.45}
+.btn.sm{padding:10px;font-size:14px;border-radius:12px}
+.banner{display:flex;gap:12px;align-items:center;border-radius:20px;padding:16px;margin-bottom:12px;color:#fff;font-weight:700}
+.banner .ic{font-size:30px}
+.banner small{display:block;font-weight:500;opacity:.9;margin-top:2px}
+.b1{background:linear-gradient(135deg,#1f9d5c,#b13a3a)}
+.b2{background:linear-gradient(135deg,#d99a1c,#b0561c)}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{border-radius:20px;padding:16px;min-height:110px;color:#fff;font-weight:800;font-size:17px;display:flex;flex-direction:column;justify-content:flex-end}
+.game small{font-weight:500;opacity:.9;margin-top:4px}
+.g0{background:linear-gradient(135deg,#ff7a18,#d6246e)}.g1{background:linear-gradient(135deg,#3a7bd5,#6a3df0)}
+.g2{background:linear-gradient(135deg,#11998e,#38ef7d)}.g3{background:linear-gradient(135deg,#8e2de2,#4a00e0)}
+.bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb020,#ff7a18);border-radius:99px}
+.tabs2{display:flex;background:var(--card);border-radius:18px;padding:5px;margin-bottom:12px}
+.tabs2 div{flex:1;text-align:center;padding:12px 6px;border-radius:14px;font-weight:700;color:var(--hint)}
+.tabs2 div.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{flex:none;padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
+.chip.on{background:var(--accent);color:#fff;border-color:transparent}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item b{display:block}
+.st{font-size:13px;font-weight:700}
+.st.done{color:var(--ok)}.st.wait{color:var(--warn)}.st.rejected,.st.cancelled{color:var(--bad)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.empty{text-align:center;color:var(--hint);padding:34px 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--hint)}
+.linkbox{background:var(--card2);border-radius:14px;padding:12px;font-size:13px;word-break:break-all;margin-bottom:10px}
+.top{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;margin-bottom:8px;background:var(--card)}
+.top .n{width:26px;font-weight:800;color:var(--hint);text-align:center}
+.top.me{outline:2px solid var(--accent)}
+.top.r1{background:linear-gradient(135deg,#7a4bff,#d99a1c)}.top.r2{background:linear-gradient(135deg,#4b49e0,#9a5cff)}
+.top.r3{background:linear-gradient(135deg,#8a1c1c,#ff7a18)}
+.top.r1,.top.r2,.top.r3{color:#fff}.top.r1 .n,.top.r2 .n,.top.r3 .n{color:#fff}
+.set{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set .ic{width:42px;height:42px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--card2);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--accent)}.sw.on::after{left:23px}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;flex:none}
+.seg div{padding:8px 12px;border-radius:9px;font-weight:700;font-size:14px;color:var(--hint)}
+.seg div.on{background:var(--accent);color:#fff}
+input,textarea{width:100%;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font-size:17px;outline:none;font-family:inherit}
 input:focus{border-color:var(--accent)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 10px;text-align:center}
-.card.on{border-color:var(--ok)}
-.card .t{font-size:15px;font-weight:600;margin-bottom:6px;word-break:break-word}
-.card .p{font-size:16px;color:var(--ok);font-weight:700}
-.card .o{font-size:12px;color:var(--hint);text-decoration:line-through}
-.box{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.row:last-child{border-bottom:0}
-.row .k{color:var(--hint)}
-.row .v{font-weight:600;text-align:right;word-break:break-word}
-.big{font-size:26px;font-weight:800;color:var(--ok)}
-.empty{padding:30px 10px;text-align:center;color:var(--hint)}
-.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--card);color:var(--text);font-size:16px;font-weight:600;margin-bottom:8px;text-align:left}
-.btn.g{background:var(--ok);color:#fff;text-align:center}
-.btn.b{background:var(--accent);color:#fff;text-align:center}
-.btn.r{background:var(--bad);color:#fff}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.two .btn{text-align:center}
-.me .k,.me .v{color:var(--accent)}
-.st{font-size:13px;color:var(--hint)}
-.order{display:flex;justify-content:space-between;gap:8px}
-.buy{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));padding:10px 14px;background:var(--bg);border-top:1px solid var(--line)}
-.buy button{width:100%;padding:15px;border:0;border-radius:14px;background:var(--ok);color:#fff;font-size:17px;font-weight:700}
-.buy button:disabled{background:var(--line);color:var(--hint)}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tab{flex:1;text-align:center;padding:9px 0 8px;font-size:11px;color:var(--hint)}
-.tab b{display:block;font-size:20px;font-weight:400}
-.tab.on{color:var(--accent)}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;
+  background:var(--bg2);border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+html.light .nav{background:#fff}
+.nav div{flex:1;text-align:center;padding:8px 0;border-radius:20px;font-size:11px;font-weight:700;color:var(--hint)}
+.nav div b{display:block;font-size:22px;font-weight:400}
+.nav div.on{background:rgba(124,92,255,.25);color:var(--text)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:26px 26px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px));
+  animation:up .22s ease-out}
+html.light .sheet{background:#f7f5ff}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.x{float:right;width:36px;height:36px;border-radius:50%;background:var(--card2);text-align:center;line-height:36px;font-size:18px}
+.prods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.prod{background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px 8px;text-align:center}
+.prod.on{border-color:var(--ok)}
+.prod b{display:block;font-size:15px;margin-bottom:6px;word-break:break-word}
+.prod .pr{color:var(--ok);font-weight:800}
+.prod s{font-size:12px;color:var(--hint);display:block}
+.pre{white-space:pre-wrap;background:var(--card);border-radius:14px;padding:12px;font-size:14px;margin:10px 0}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#2b2750;color:#fff;
+  padding:12px 18px;border-radius:14px;z-index:99;max-width:90%;text-align:center;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.bad{background:#8e2430}
+.wheelbox{position:relative;width:280px;height:280px;margin:10px auto}
+.wheel{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.7,.1,1)}
+.ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:30px;z-index:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.center{text-align:center}
+.big{font-size:54px}
+.sp{height:10px}
+.fileb{display:block;text-align:center;padding:16px;border:2px dashed var(--accent);border-radius:16px;font-weight:700;color:var(--accent2);margin:10px 0}
+.prev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:8px 0}
+.load{text-align:center;padding:60px 0;color:var(--hint)}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div class="buy" id="buy" hidden><button id="go" disabled></button></div>
-<div class="tabs" id="tabs"></div>
+<canvas id="snow"></canvas>
+<div id="app"><div class="load">⏳</div></div>
+<div class="nav" id="nav"></div>
+<div id="layer"></div>
 <script>
+"use strict";
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor && tg.setHeaderColor("#0d0b1f"); } catch (e) {} }
+const API = (new URLSearchParams(location.search).get("api") || "").replace(/\/$/, "");
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let S = null, tab = "home", lang = LS.get("lang", "tg"), light = LS.get("light", "0") === "1", sound = LS.get("sound", "1") === "1";
+let hTab = "orders", hFilter = "all", fTop = "month", busy = false;
 
-function decode() {
-  try {
-    let s = new URLSearchParams(location.search).get("d");
-    if (!s) return null;
-    s = s.replace(/-/g, "+").replace(/_/g, "/");
-    while (s.length % 4) s += "=";
-    return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))));
-  } catch (e) { return null; }
-}
-const D = decode();
-const app = document.getElementById("app");
-const buy = document.getElementById("buy");
-const go = document.getElementById("go");
-const tabsEl = document.getElementById("tabs");
-const STATUS = {done:"✅ Иҷро шуд", wait:"⏳ Дар санҷиш", rejected:"❌ Рад шуд", cancelled:"🚫 Бекор", new:"🕓 Нав"};
-const TABS = [["shop","🛒","Мағоза"],["orders","📋","Фармоиш"],["top","🏆","Топ-10"],["me","👤","Профиль"],["more","⋯","Бештар"]];
-let tab = "shop", game = null, prod = null, uid = "";
-
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const TX = {
+ tg: { home:"Асосӣ", hist:"Таърих", friends:"Дӯстон", set:"Танзимот", balance:"Баланс", topup:"Пур кардан", support:"Дастгирӣ",
+  games:"Бозиҳо", wheel:"Куттии бахт", wheelsub:"Ҳар 24 соат як чарх — ройгон!", wheelwait:"Чархи навбатӣ баъд аз", spin:"Чарх додан",
+  prize:"🎉 Шумо бурдед:", gifts:"Тӯҳфаҳои ман", claim:"Гирифтан", orders:"Фармоишҳо", fin:"Молия", all:"Ҳама", done:"Иҷро шуд",
+  wait:"Дар интизорӣ", cancel:"Бекор", rejected:"Рад шуд", cancelled:"Бекор шуд", noorders:"Шумо ҳоло фармоиш надоред.", nofin:"Ҳоло амалиёт нест.",
+  invite:"Дӯстонро даъват кунед", invsub:"Дӯстатон аввалин харидро кунад — шумо тахфиф мегиред", invited:"Даъват", buyers:"Харидор", bonus:"Тахфиф",
+  mylink:"Истиноди шахсии шумо", share:"Фиристодан", copy:"Нусха", copied:"Нусха шуд ✅", topdon:"Топ донатерҳо", day:"Рӯзона", week:"Ҳафтаина", month:"Моҳона",
+  notop:"Ҳоло харидор нест. Аввалин шавед! 🔥", profile:"Профиль", spent:"Ҳамагӣ харҷ шуд", level:"Дараҷа", tonext:"То %s боз %s лозим",
+  lang:"Забон", dark:"Режими торик", sounds:"Овозҳо", promo:"Промокод", promoph:"Промокодро нависед", apply:"Татбиқ", bday:"Зодрӯз",
+  bdayph:"рӯз.моҳ, масалан 25.03", save:"Сабт", uidph:"UID-и бозингар", uid:"UID-и бозингар", choose:"Маҳсулотро интихоб кунед", order:"Фармоиш додан",
+  frombal:"Аз баланс пардохт", byshot:"Бо скриншот пардохт", send:"Фиристодан", pick:"Скриншотро интихоб кунед", amount:"Маблағ", cont:"Идома",
+  okq:"✅ Қабул шуд! Админ ба зудӣ месанҷад.", paid:"✅ Аз баланс пардохт шуд! Админ ба зудӣ иҷро мекунад.", neterr:"Алоқа нест. Боз кӯшиш кунед.",
+  nobot:"Ботро аз тугмаи «Меню» дубора кушоед.", close:"Пӯшидан", back:"Бозгашт", uidbad:"UID-ро дуруст ворид кунед (5–15 рақам)",
+  pickprod:"Маҳсулотро интихоб кунед", nogames:"Ҳоло маҳсулот нест.", sale:"Тахфиф", wheelhint:"Ҷоизаҳо", chan:"Канали мо", giftuid:"UID-и бозӣ барои тӯҳфа",
+  nobal:"Баланс кифоя нест", payinfo:"Маълумоти пардохт", yourbal:"Баланси шумо", pcs:"маҳсулот", from:"аз", admin:"Админ-панел (дар чат)", sent:"Фиристода шуд ✅", bonusdisc:"Тахфифи бонус" },
+ ru: { home:"Главная", hist:"История", friends:"Друзья", set:"Настройки", balance:"Баланс", topup:"Пополнить", support:"Поддержка",
+  games:"Игры", wheel:"Колесо удачи", wheelsub:"Раз в 24 часа — бесплатно!", wheelwait:"Следующее колесо через", spin:"Крутить",
+  prize:"🎉 Вы выиграли:", gifts:"Мои подарки", claim:"Забрать", orders:"Заказы", fin:"Финансы", all:"Все", done:"Выполнен",
+  wait:"В ожидании", cancel:"Отмена", rejected:"Отклонён", cancelled:"Отменён", noorders:"У вас пока нет заказов.", nofin:"Операций пока нет.",
+  invite:"Пригласите друзей", invsub:"Друг сделает первую покупку — вы получите скидку", invited:"Приглашено", buyers:"Покупателей", bonus:"Скидка",
+  mylink:"Ваша личная ссылка", share:"Отправить", copy:"Копировать", copied:"Скопировано ✅", topdon:"Топ донатеров", day:"За день", week:"За неделю", month:"За месяц",
+  notop:"Пока нет покупателей. Станьте первым! 🔥", profile:"Профиль", spent:"Всего потрачено", level:"Уровень", tonext:"До %s ещё %s",
+  lang:"Язык", dark:"Тёмная тема", sounds:"Звуки", promo:"Промокод", promoph:"Введите промокод", apply:"Применить", bday:"День рождения",
+  bdayph:"день.месяц, например 25.03", save:"Сохранить", uidph:"UID игрока", uid:"UID игрока", choose:"Выберите товар", order:"Заказать",
+  frombal:"Оплатить с баланса", byshot:"Оплатить скриншотом", send:"Отправить", pick:"Выберите скриншот", amount:"Сумма", cont:"Продолжить",
+  okq:"✅ Принято! Админ скоро проверит.", paid:"✅ Оплачено с баланса! Админ скоро выполнит.", neterr:"Нет связи. Попробуйте снова.",
+  nobot:"Откройте бота заново через кнопку «Меню».", close:"Закрыть", back:"Назад", uidbad:"Введите UID правильно (5–15 цифр)",
+  pickprod:"Выберите товар", nogames:"Пока нет товаров.", sale:"Скидка", wheelhint:"Призы", chan:"Наш канал", giftuid:"UID игры для подарка",
+  nobal:"Недостаточно средств", payinfo:"Данные для оплаты", yourbal:"Ваш баланс", pcs:"товаров", from:"от", admin:"Админ-панель (в чате)", sent:"Отправлено ✅", bonusdisc:"Бонусная скидка" }
+};
+const t = k => (TX[lang] && TX[lang][k]) || TX.tg[k] || k;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = n => Math.round(n * 100) / 100;
-const fmt = n => num(n) + " " + (D ? D.c : "");
-function toBot(payload) {
-  if (!tg || !D || !D.bu) { alert("Ин саҳифаро аз дохили Telegram кушоед."); return; }
-  tg.openTelegramLink("https://t.me/" + D.bu + "?start=" + payload);
-  setTimeout(() => { try { tg.close(); } catch (e) {} }, 600);
-}
-function act(d) { toBot("a_" + d); }
-function row(k, v) { const r = el("div", "row"); r.appendChild(el("span", "k", k)); r.appendChild(el("span", "v", v)); return r; }
-function btn(text, cls, fn) { const b = el("button", "btn " + (cls || ""), text); b.onclick = fn; return b; }
-function openLink(u) { if (tg && u.indexOf("https://t.me/") === 0) tg.openTelegramLink(u); else window.open(u, "_blank"); }
+const fmt = n => num(n) + " " + (S ? S.cur : "");
+const dt = ts => { const d = new Date(ts * 1000), p = x => String(x).padStart(2, "0"); return p(d.getDate()) + "." + p(d.getMonth() + 1) + " " + p(d.getHours()) + ":" + p(d.getMinutes()); };
+const dur = s => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h + (lang === "ru" ? "ч " : "с ") + m + (lang === "ru" ? "м" : "д"); };
+function hap(k) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} if (sound) beep(); }
+let AC = null;
+function beep() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.value = 660; g.gain.value = .03; o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .05); } catch (e) {} }
+function toast(msg, bad) { const d = document.createElement("div"); d.className = "toast" + (bad ? " bad" : ""); d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 
-function renderTabs() {
-  tabsEl.innerHTML = "";
-  TABS.forEach(t => {
-    const d = el("div", "tab" + (tab === t[0] ? " on" : ""));
-    d.appendChild(el("b", "", t[1])); d.appendChild(document.createTextNode(t[2]));
-    d.onclick = () => { tab = t[0]; render(); window.scrollTo(0, 0); };
-    tabsEl.appendChild(d);
-  });
+async function call(route, body) {
+  if (!API) return { error: t("nobot") };
+  try {
+    const r = await fetch(API + "/api/" + route, { method: "POST", headers: { "Content-Type": "application/json", "X-Init-Data": tg ? tg.initData : "" }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && !j.error) j.error = t("neterr");
+    return j;
+  } catch (e) { return { error: t("neterr") }; }
 }
+async function reload(keepTab) { const j = await call("state"); if (j.error) { document.getElementById("app").innerHTML = '<div class="empty">' + esc(j.error) + '<div class="sp"></div><button class="btn p" data-act="retry">⟳</button></div>'; return false; } S = j; render(); return true; }
 
-function vShop() {
-  app.appendChild(el("h1", "", "🛒 Мағоза"));
-  if (!D.g || !D.g.length) { app.appendChild(el("div", "empty", "Ҳоло маҳсулот нест.")); return; }
-  app.appendChild(el("h2", "", "Бозӣ"));
-  const games = el("div", "games");
-  D.g.forEach(g => {
-    const c = el("div", "chip" + (game && game[0] === g[0] ? " on" : ""), g[1]);
-    c.onclick = () => { game = g; prod = null; render(); };
-    games.appendChild(c);
-  });
-  app.appendChild(games);
-  if (!game) return;
-  app.appendChild(el("h2", "", "UID-и бозингар"));
-  const inp = el("input");
-  inp.type = "text"; inp.inputMode = "numeric"; inp.placeholder = "Масалан: 14947453954"; inp.value = uid;
-  inp.oninput = () => { uid = inp.value.replace(/\D/g, ""); inp.value = uid; updateBuy(); };
-  app.appendChild(inp);
-  app.appendChild(el("h2", "", "Маҳсулот"));
-  const grid = el("div", "grid");
-  game[2].forEach(p => {
-    const c = el("div", "card" + (prod && prod[0] === p[0] ? " on" : ""));
-    c.appendChild(el("div", "t", p[1]));
-    if (p[3] > p[2]) c.appendChild(el("div", "o", fmt(p[3])));
-    c.appendChild(el("div", "p", fmt(p[2])));
-    c.onclick = () => { prod = p; render(); };
-    grid.appendChild(c);
-  });
-  app.appendChild(grid);
+/* ---------- views ---------- */
+function avatar(big) { const m = S.me; return '<div class="ava"' + (big ? ' style="width:74px;height:74px;font-size:30px"' : "") + ">" + (m.photo ? '<img src="' + esc(m.photo) + '" alt="">' : esc((m.name || "?")[0].toUpperCase())) + "</div>"; }
+function vipBar() {
+  const v = S.vip; if (!v.next) return '<div class="sub">' + esc(v.name || "") + " 🏆</div>";
+  const prev = v.lvl >= 0 ? v.th[v.lvl] : 0, p = Math.max(2, Math.min(100, ((S.spent - prev) / (v.next - prev)) * 100));
+  return '<div class="bar"><i style="width:' + p + '%"></i></div><div class="sub">' + esc(t("tonext").replace("%s", v.next_name).replace("%s", fmt(v.next - S.spent))) + "</div>";
 }
-
-function vOrders() {
-  app.appendChild(el("h1", "", "📋 Фармоишҳои ман"));
-  if (!D.o || !D.o.length) { app.appendChild(el("div", "empty", "Ҳоло фармоиш надоред.")); return; }
-  D.o.forEach(o => {
-    const b = el("div", "box");
-    const r = el("div", "order");
-    r.appendChild(el("b", "", "#" + o[0] + "  " + o[1]));
-    r.appendChild(el("b", "", fmt(o[2])));
-    b.appendChild(r);
-    b.appendChild(el("div", "st", STATUS[o[3]] || o[3]));
-    app.appendChild(b);
-  });
-  app.appendChild(btn("📋 Бекор кардан / такрори фармоиш (дар чат)", "", () => act("my")));
+function vHome() {
+  const m = S.me;
+  let h = '<div class="between" style="margin-bottom:14px"><div class="row">' + avatar() + '<div><div class="name">' + esc(m.name) + '</div><div class="sub">' + (m.un ? "@" + esc(m.un) : "ID " + m.id) + "</div></div></div>" +
+    '<div class="row"><div class="ava" style="width:42px;height:42px;font-size:18px;background:var(--card2)" data-act="sound">' + (sound ? "🔊" : "🔇") + '</div><div class="ava" style="width:42px;height:42px;font-size:18px;background:var(--card2)" data-act="theme">' + (light ? "🌙" : "☀️") + "</div></div></div>";
+  h += '<div class="card hero"><div class="lbl">' + t("balance") + '</div><div class="amt">' + num(S.bal) + "<small>" + esc(S.cur) + "</small></div>" +
+    '<div class="btns"><button class="btn w" data-act="topup">➕ ' + t("topup") + "</button>" + (S.support ? '<button class="btn w" data-act="support">💬 ' + t("support") + "</button>" : '<button class="btn w" data-act="wheel">🎡 ' + t("wheel") + "</button>") + "</div></div>";
+  if (S.prizes.length) h += '<div class="banner b1" data-act="wheel"><div class="ic">🎡</div><div class="grow">' + t("wheel") + "<small>" + (S.wheel_left > 0 ? t("wheelwait") + " " + dur(S.wheel_left) : t("wheelsub")) + "</small></div>›</div>";
+  if (S.gifts.length) h += '<div class="banner b2" data-act="gifts"><div class="ic">🎁</div><div class="grow">' + t("gifts") + " (" + S.gifts.length + ")<small>" + t("claim") + "</small></div>›</div>";
+  if (S.bonus) h += '<div class="banner b2"><div class="ic">🏷</div><div class="grow">' + t("bonusdisc") + ": " + S.bonus.pct + "%<small>" + dur(S.bonus.left) + "</small></div></div>";
+  h += '<div class="card">' + vipBar() + "</div>";
+  h += "<h2>" + t("games") + "</h2>";
+  if (!S.games.length) h += '<div class="empty">' + t("nogames") + "</div>";
+  else h += '<div class="games">' + S.games.map((g, i) => '<div class="game g' + (i % 4) + '" data-act="shop" data-g="' + g.id + '">' + esc(g.name) + "<small>" + g.prods.length + " " + t("pcs") + " · " + t("from") + " " + fmt(Math.min.apply(null, g.prods.map(p => p.p))) + "</small></div>").join("") + "</div>";
+  return h;
 }
-
-function vTop() {
-  app.appendChild(el("h1", "", "🏆 Топ-10 харидорони моҳ"));
-  if (!D.tp || !D.tp.length) { app.appendChild(el("div", "empty", "Ҳоло харидор нест. Аввалин шавед! 🔥")); return; }
-  const b = el("div", "box");
-  D.tp.forEach((t, i) => {
-    const r = row((["🥇","🥈","🥉"][i] || (i + 1) + ".") + " " + t[0], fmt(t[1]));
-    if (t[2]) r.className += " me";
-    b.appendChild(r);
-  });
-  app.appendChild(b);
-}
-
-function vMe() {
-  app.appendChild(el("h1", "", "👤 Профиль"));
-  const bal = el("div", "box");
-  bal.appendChild(el("div", "st", "💰 Баланс"));
-  bal.appendChild(el("div", "big", fmt(D.b || 0)));
-  app.appendChild(bal);
-  const two = el("div", "two");
-  two.appendChild(btn("➕ Пур кардан", "g", () => act("bal_add")));
-  two.appendChild(btn("📜 Таърих", "", () => act("bal_hist")));
-  app.appendChild(two);
-  const b = el("div", "box");
-  b.appendChild(row("Ном", D.n || "-"));
-  b.appendChild(row("ID", String(D.i)));
-  b.appendChild(row("UID-и бозӣ", D.u || "-"));
-  b.appendChild(row("Фармоишҳои иҷрошуда", String(D.k || 0)));
-  b.appendChild(row("Ҳамагӣ харида", fmt(D.t || 0)));
-  if (D.p) b.appendChild(row("🏷 Тахфифи шумо", D.p + "%"));
-  if (D.v) b.appendChild(row("🏅 VIP", D.v));
-  app.appendChild(b);
-  if (D.bu) {
-    const link = "https://t.me/" + D.bu + "?start=ref_" + D.i;
-    app.appendChild(el("h2", "", "🎁 Дӯстонро даъват кун"));
-    const r = el("div", "box");
-    r.appendChild(el("div", "st", "Даъватшудагон: " + (D.r || 0) + " · тахфиф " + (D.rp || 0) + "%"));
-    const l = el("div", "", link); l.style.cssText = "margin:8px 0;word-break:break-all;font-size:14px";
-    r.appendChild(l);
-    const t2 = el("div", "two");
-    t2.appendChild(btn("📋 Нусха", "", () => {
-      try { navigator.clipboard.writeText(link); } catch (e) {}
-      if (tg && tg.showAlert) tg.showAlert("Истинод нусха шуд ✅");
-    }));
-    t2.appendChild(btn("📤 Фиристодан", "b", () => openLink("https://t.me/share/url?url=" + encodeURIComponent(link))));
-    r.appendChild(t2);
-    app.appendChild(r);
+const stLabel = s => '<span class="st ' + s + '">' + esc({ done: "✅ " + t("done"), wait: "⏳ " + t("wait"), rejected: "❌ " + t("rejected"), cancelled: "🚫 " + t("cancelled") }[s] || s) + "</span>";
+function vHist() {
+  let h = "<h1>" + t("hist") + '</h1><div class="tabs2"><div class="' + (hTab === "orders" ? "on" : "") + '" data-act="htab" data-v="orders">' + t("orders") + '</div><div class="' + (hTab === "fin" ? "on" : "") + '" data-act="htab" data-v="fin">' + t("fin") + "</div></div>";
+  if (hTab === "orders") {
+    const F = { all: t("all"), done: t("done"), wait: t("wait"), cancel: t("cancel") };
+    h += '<div class="chips">' + Object.keys(F).map(k => '<div class="chip ' + (hFilter === k ? "on" : "") + '" data-act="hfilter" data-v="' + k + '">' + F[k] + "</div>").join("") + "</div>";
+    const list = S.orders.filter(o => hFilter === "all" || (hFilter === "cancel" ? (o.status === "rejected" || o.status === "cancelled") : o.status === hFilter));
+    if (!list.length) return h + '<div class="card empty">📦<br>' + t("noorders") + '<div class="sp"></div><button class="btn p" data-act="tab" data-v="home">🛒</button></div>';
+    h += '<div class="card">' + list.map(o => '<div class="item"><div><b>#' + o.id + " " + esc(o.title) + '</b><span class="sub">' + esc(o.game) + " · UID " + esc(o.uid) + " · " + dt(o.t) + "</span><br>" + stLabel(o.status) + '</div><b>' + fmt(o.price) + "</b></div>").join("") + "</div>";
+  } else {
+    const items = S.fin.map(f => ({ t: f.t, a: f.d, r: f.r })).concat(S.topups.filter(x => x.s === "wait").map(x => ({ t: x.t, a: x.a, r: "⏳ " + t("topup") + " #" + x.id, pend: 1 })));
+    items.sort((a, b) => b.t - a.t);
+    if (!items.length) return h + '<div class="card empty">💰<br>' + t("nofin") + "</div>";
+    h += '<div class="card">' + items.map(f => '<div class="item"><div><b>' + esc(f.r) + '</b><span class="sub">' + dt(f.t) + '</span></div><b class="' + (f.pend ? "" : f.a > 0 ? "pos" : "neg") + '">' + (f.a > 0 ? "+" : "") + fmt(f.a) + "</b></div>").join("") + "</div>";
   }
+  return h;
 }
-
-function vMore() {
-  app.appendChild(el("h1", "", "⋯ Бештар"));
-  [["🎡 Чархи бахт","wheel"],["🎲 Кубики бахт","dice"],["📣 Супориш — тӯҳфа","task"],["🏅 VIP","vip"],
-   ["🎂 Зодрӯз","bday"],["🎁 Тӯҳфаҳои ман","mygifts"],["⏰ Акцияҳо","sales"],["🎟 Промокод","mpromo"]]
-    .forEach(it => app.appendChild(btn(it[0], "", () => act(it[1]))));
-  if (D.su) app.appendChild(btn("☎️ Дастгирӣ", "r", () => openLink("https://t.me/" + D.su)));
-  if (D.ch) app.appendChild(btn("📢 Канали мо", "b", () => openLink("https://t.me/" + D.ch)));
-  if (D.a) app.appendChild(btn("⚙️ Панели админ (дар чат)", "r", () => act("admin")));
+function vFriends() {
+  const r = S.ref;
+  let h = "<h1>" + t("friends") + '</h1><div class="card hero"><span class="pill">+ ' + t("bonus") + " " + r.pct + '%</span><div class="name" style="margin:10px 0 4px">' + t("invite") + '</div><div style="opacity:.9">' + t("invsub") + "</div></div>";
+  h += '<div class="stats"><div class="stat"><b>' + r.n + "</b><span>" + t("invited") + '</span></div><div class="stat" data-act="wheel"><b>🎁</b><span>' + t("wheel") + '</span></div><div class="stat"><b>' + r.buyers + "</b><span>" + t("buyers") + '</span></div><div class="stat"><b>' + r.pct + "%</b><span>" + t("bonus") + "</span></div></div>";
+  h += '<div class="card"><div class="sub" style="margin-bottom:8px">' + t("mylink") + '</div><div class="linkbox">' + esc(r.link) + '</div><div class="btns"><button class="btn p" data-act="share">📤 ' + t("share") + '</button><button class="btn" data-act="copy">📋 ' + t("copy") + "</button></div></div>";
+  h += "<h2>" + t("topdon") + '</h2><div class="tabs2">' + ["day", "week", "month"].map(k => '<div class="' + (fTop === k ? "on" : "") + '" data-act="ftop" data-v="' + k + '">' + t(k) + "</div>").join("") + "</div>";
+  const L = S.top[fTop];
+  h += L.length ? L.map((x, i) => '<div class="top ' + (i < 3 ? "r" + (i + 1) : "") + (x.me ? " me" : "") + '"><div class="n">' + (i + 1) + '</div><div class="grow"><b>' + esc(x.n) + "</b></div><b>" + fmt(x.s) + "</b></div>").join("") : '<div class="card empty">' + t("notop") + "</div>";
+  return h;
 }
-
-function updateBuy() {
-  const show = tab === "shop" && game;
-  buy.hidden = !show;
-  if (!show) return;
-  const ok = prod && uid.length >= 5 && uid.length <= 15;
-  go.disabled = !ok;
-  go.textContent = !prod ? "Маҳсулотро интихоб кунед" : uid.length < 5 ? "UID-ро ворид кунед" : "Фармоиш додан — " + fmt(prod[2]);
+function sw(on, act) { return '<div class="sw ' + (on ? "on" : "") + '" data-act="' + act + '"></div>'; }
+function vSet() {
+  const m = S.me, v = S.vip;
+  let h = "<h1>" + t("profile") + '</h1><div class="card"><div class="row" style="margin-bottom:14px">' + avatar(true) + '<div class="grow"><div class="name">' + esc(m.name) + '</div><span class="pill">' + esc(v.name || t("level") + " 1") + '</span><div class="sub" style="margin-top:6px">' + (m.un ? "@" + esc(m.un) + " · " : "") + "ID: " + m.id + "</div></div></div>" +
+    '<div class="btns"><div class="card" style="margin:0"><div class="sub">' + t("balance") + '</div><div class="name">' + fmt(S.bal) + '</div></div><div class="card" style="margin:0"><div class="sub">' + t("spent") + '</div><div class="name">' + fmt(S.spent) + "</div></div></div>" + vipBar() +
+    '<button class="btn p" data-act="topup" style="margin-top:8px">➕ ' + t("topup") + "</button></div>";
+  h += '<div class="card"><div class="sub" style="margin-bottom:8px">🎟 ' + t("promo") + '</div><div class="row"><input id="promo" placeholder="' + esc(t("promoph")) + '" value="' + esc(S.promo) + '" style="text-transform:uppercase"><button class="btn p sm" style="width:auto" data-act="promo">' + t("apply") + "</button></div>" +
+    '<div class="sub" style="margin:14px 0 8px">🎂 ' + t("bday") + "</div>" + (S.bday ? '<b>' + esc(S.bday.split("-").reverse().join(".")) + "</b>" : '<div class="row"><input id="bday" placeholder="' + esc(t("bdayph")) + '"><button class="btn p sm" style="width:auto" data-act="bday">' + t("save") + "</button></div>") + "</div>";
+  if (S.gifts.length) h += '<div class="card"><div class="sub" style="margin-bottom:6px">🎁 ' + t("gifts") + "</div>" + S.gifts.map(g => '<div class="item"><b>' + esc(g.g) + '</b><button class="btn p sm" style="width:auto" data-act="claim" data-w="' + g.id + '">' + t("claim") + "</button></div>").join("") + "</div>";
+  h += '<div class="card"><div class="set"><div class="ic">🌐</div><div class="grow"><b>' + t("lang") + '</b></div><div class="seg"><div class="' + (lang === "tg" ? "on" : "") + '" data-act="lang" data-v="tg">Тоҷикӣ</div><div class="' + (lang === "ru" ? "on" : "") + '" data-act="lang" data-v="ru">Русский</div></div></div>' +
+    '<div class="set"><div class="ic">🌙</div><div class="grow"><b>' + t("dark") + "</b></div>" + sw(!light, "theme") + "</div>" +
+    '<div class="set"><div class="ic">🔊</div><div class="grow"><b>' + t("sounds") + "</b></div>" + sw(sound, "sound") + "</div></div>";
+  if (S.support) h += '<div class="card"><div class="set" data-act="support"><div class="ic">💬</div><div class="grow"><b>' + t("support") + "</b></div>›</div>" + (S.channel ? '<div class="set" data-act="channel"><div class="ic">📢</div><div class="grow"><b>' + t("chan") + "</b></div>›</div>" : "") + "</div>";
+  if (S.admin) h += '<div class="card"><div class="set" data-act="admin"><div class="ic">⚙️</div><div class="grow"><b>' + t("admin") + "</b></div>›</div></div>";
+  return h;
 }
-go.onclick = () => { if (!go.disabled) toBot("o_" + game[0] + "_" + prod[0] + "_" + uid); };
-
 function render() {
-  app.innerHTML = "";
-  renderTabs();
-  if (!D) {
-    app.appendChild(el("h1", "", "🛍 Мағоза"));
-    app.appendChild(el("div", "empty", "Маълумот нест. Ба бот баргашта /start нависед."));
-    buy.hidden = true; return;
-  }
-  ({shop: vShop, orders: vOrders, top: vTop, me: vMe, more: vMore})[tab]();
-  updateBuy();
+  if (!S) return;
+  const app = document.getElementById("app");
+  app.innerHTML = { home: vHome, hist: vHist, friends: vFriends, set: vSet }[tab]();
+  document.getElementById("nav").innerHTML = [["home", "🏠", t("home")], ["hist", "🕘", t("hist")], ["friends", "👥", t("friends")], ["set", "👤", t("set")]]
+    .map(x => '<div class="' + (tab === x[0] ? "on" : "") + '" data-act="tab" data-v="' + x[0] + '"><b>' + x[1] + "</b>" + x[2] + "</div>").join("");
+  document.documentElement.classList.toggle("light", light);
 }
 
-if (D) { if (D.u) uid = String(D.u); if (D.g && D.g.length === 1) game = D.g[0]; }
-render();
+/* ---------- sheets ---------- */
+function sheet(html) { document.getElementById("layer").innerHTML = '<div class="ov" data-act="ovclose"><div class="sheet"><div class="x" data-act="close">✕</div>' + html + "</div></div>"; }
+function closeSheet() { document.getElementById("layer").innerHTML = ""; }
+let SH = null;
+function shopView() {
+  const g = SH.game; let sel = g.prods.find(p => p.id === SH.pid);
+  let h = "<h3>" + esc(g.name) + "</h3>";
+  if (SH.step === 1) {
+    h += '<div class="sub">' + t("uid") + '</div><input id="guid" inputmode="numeric" placeholder="' + esc(t("uidph")) + '" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.replace(/\\D/g,\'\');this.value=SH.uid">' +
+      '<div class="prods">' + g.prods.map(p => '<div class="prod ' + (p.id === SH.pid ? "on" : "") + '" data-act="pick" data-p="' + p.id + '"><b>' + esc(p.t) + "</b>" + (p.o > p.p ? "<s>" + fmt(p.o) + "</s>" : "") + '<span class="pr">' + fmt(p.p) + "</span></div>").join("") + "</div>" +
+      '<input id="gpromo" placeholder="🎟 ' + esc(t("promoph")) + '" value="' + esc(SH.promo) + '" style="text-transform:uppercase" oninput="SH.promo=this.value">' +
+      '<div class="sp"></div><button class="btn g" data-act="next" ' + (sel ? "" : "disabled") + ">" + (sel ? t("order") + " — " + fmt(sel.p) : t("pickprod")) + "</button>";
+  } else if (SH.step === 2) {
+    h += '<div class="card"><b>' + esc(sel.title || sel.t) + "</b><br>UID " + esc(SH.uid) + '<br><b style="color:var(--ok)">' + fmt(sel.p) + '</b></div><div class="sub">' + t("yourbal") + ": " + fmt(S.bal) + "</div>" +
+      '<div class="sp"></div><button class="btn g" data-act="paybal">💰 ' + t("frombal") + '</button><div class="sp"></div><button class="btn p" data-act="payshot">📸 ' + t("byshot") + "</button>";
+  } else if (SH.step === 3) {
+    h += '<div class="sub">' + t("payinfo") + " · #" + SH.oid + '</div><div class="pre">' + esc(SH.payment) + "</div>" + fileBlock("shop");
+  } else {
+    h += '<div class="center"><div class="big">✅</div><b>' + esc(SH.msg) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button></div>";
+  }
+  return h;
+}
+function fileBlock(kind) {
+  return '<label class="fileb">📷 ' + t("pick") + '<input type="file" accept="image/*" style="display:none" onchange="onFile(this,\'' + kind + '\')"></label>' +
+    (FILE ? '<img class="prev" src="' + FILE + '">' : "") + '<button class="btn g" data-act="sendshot" ' + (FILE ? "" : "disabled") + ">" + t("send") + "</button>";
+}
+let FILE = null;
+function compress(file) {
+  return new Promise((res, rej) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)), w = Math.round(img.width * k), h = Math.round(img.height * k), c = document.createElement("canvas");
+      c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", .82)); };
+    img.onerror = rej; img.src = url; });
+}
+async function onFile(inp, kind) { if (!inp.files[0]) return; try { FILE = await compress(inp.files[0]); } catch (e) { return toast(t("neterr"), 1); } kind === "shop" ? sheet(shopView()) : sheet(topupView()); }
+function topupView() {
+  if (TP.step === 1) return "<h3>➕ " + t("topup") + '</h3><div class="chips">' + [10, 25, 50, 100, 200].map(a => '<div class="chip ' + (TP.amount == a ? "on" : "") + '" data-act="tpamt" data-a="' + a + '">' + a + "</div>").join("") + '</div><input id="tpa" inputmode="decimal" placeholder="' + esc(t("amount")) + '" value="' + esc(TP.amount) + '" oninput="TP.amount=this.value"><div class="sp"></div><button class="btn p" data-act="tpnext">' + t("cont") + "</button>";
+  if (TP.step === 2) return "<h3>➕ " + t("topup") + " · " + esc(TP.amount) + " " + esc(S.cur) + '</h3><div class="pre">' + esc(S.payment) + "</div>" + fileBlock("topup");
+  return '<div class="center"><div class="big">✅</div><b>' + esc(TP.msg) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button></div>";
+}
+let TP = null;
+function wheelSVG(segs) {
+  const n = segs.length, a = 360 / n, cols = ["#7c5cff", "#ff7a18", "#2fd27f", "#d6246e", "#3a7bd5", "#ffb020", "#11998e", "#8e2de2"];
+  let s = '<svg class="wheel" id="wheelsvg" viewBox="-130 -130 260 260">';
+  segs.forEach((lb, i) => { const a0 = (i * a - 90) * Math.PI / 180, a1 = ((i + 1) * a - 90) * Math.PI / 180, R = 125;
+    s += '<path d="M0 0 L' + R * Math.cos(a0) + " " + R * Math.sin(a0) + " A" + R + " " + R + " 0 " + (a > 180 ? 1 : 0) + " 1 " + R * Math.cos(a1) + " " + R * Math.sin(a1) + ' Z" fill="' + cols[i % cols.length] + '" stroke="#fff" stroke-opacity=".5"/>';
+    const am = (i + .5) * a - 90; s += '<text transform="rotate(' + am + ') translate(52 0)" font-size="9" fill="#fff" font-weight="700" dominant-baseline="middle">' + esc(lb.length > 14 ? lb.slice(0, 13) + "…" : lb) + "</text>"; });
+  return s + '<circle r="14" fill="#fff"/></svg>';
+}
+function wheelView() {
+  const segs = S.prizes;
+  return "<h3>🎡 " + t("wheel") + '</h3><div class="wheelbox"><div class="ptr">🔻</div>' + wheelSVG(segs) + '</div><div class="center" id="wres">' + (S.wheel_left > 0 ? '<div class="sub">' + t("wheelwait") + " " + dur(S.wheel_left) + "</div>" : '<button class="btn g" data-act="spin">🎡 ' + t("spin") + "</button>") + "</div>";
+}
+
+/* ---------- actions ---------- */
+function tgLink(u) { if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank"); }
+function copyText(s) { try { navigator.clipboard.writeText(s); } catch (e) { const x = document.createElement("textarea"); x.value = s; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e2) {} x.remove(); } toast(t("copied")); }
+const acts = {
+  retry() { reload(); },
+  tab(d) { tab = d.v; render(); window.scrollTo(0, 0); hap(); },
+  htab(d) { hTab = d.v; render(); }, hfilter(d) { hFilter = d.v; render(); }, ftop(d) { fTop = d.v; render(); },
+  sound() { sound = !sound; LS.set("sound", sound ? "1" : "0"); render(); hap(); },
+  theme() { light = !light; LS.set("light", light ? "1" : "0"); render(); },
+  lang(d) { lang = d.v; LS.set("lang", lang); render(); },
+  support() { tgLink("https://t.me/" + S.support); }, channel() { tgLink("https://t.me/" + S.channel); },
+  admin() { tgLink("https://t.me/" + S.bot + "?start=a_admin"); setTimeout(() => tg && tg.close(), 500); },
+  share() { tgLink("https://t.me/share/url?url=" + encodeURIComponent(S.ref.link) + "&text=" + encodeURIComponent("🎮")); },
+  copy() { copyText(S.ref.link); },
+  close() { closeSheet(); }, ovclose() { closeSheet(); }, done() { closeSheet(); reload(); },
+  shop(d) { const g = S.games.find(x => x.id == d.g); FILE = null; SH = { game: g, uid: S.uid || "", pid: 0, promo: S.promo || "", step: 1 }; sheet(shopView()); hap(); },
+  pick(d) { SH.pid = +d.p; sheet(shopView()); },
+  next() { if (!/^\d{5,15}$/.test(SH.uid)) return toast(t("uidbad"), 1); SH.step = 2; const p = SH.game.prods.find(x => x.id === SH.pid); SH.game = Object.assign({}, SH.game); SH.title = p.t; sheet(shopView()); },
+  async paybal() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "balance" }); busy = false;
+    if (j.error) return toast(j.error, 1); SH.step = 4; SH.msg = t("paid"); sheet(shopView()); hap("medium"); },
+  async payshot() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "receipt" }); busy = false;
+    if (j.error) return toast(j.error, 1); SH.oid = j.oid; SH.payment = j.payment; SH.step = 3; FILE = null; sheet(shopView()); },
+  async sendshot() { if (busy || !FILE) return; busy = true; let j;
+    if (SH && SH.step === 3) j = await call("receipt", { oid: SH.oid, img: FILE }); else j = await call("topup", { amount: TP.amount, img: FILE });
+    busy = false; if (j.error) return toast(j.error, 1);
+    if (SH && SH.step === 3) { SH.step = 4; SH.msg = t("okq"); sheet(shopView()); } else { TP.step = 3; TP.msg = t("okq"); sheet(topupView()); } FILE = null; hap("medium"); },
+  topup() { FILE = null; SH = null; TP = { step: 1, amount: "" }; sheet(topupView()); },
+  tpamt(d) { TP.amount = d.a; sheet(topupView()); },
+  tpnext() { const v = parseFloat(String(TP.amount).replace(",", ".")); if (!(v > 0)) return toast(t("amount") + "?", 1); TP.step = 2; FILE = null; sheet(topupView()); },
+  async wheel() { if (!S.prizes.length) return; sheet(wheelView()); },
+  async spin() { if (busy) return; busy = true; const j = await call("wheel"); busy = false; if (j.error) return toast(j.error, 1);
+    const svg = document.getElementById("wheelsvg"), a = 360 / j.segments.length; svg.style.transform = "rotate(" + (360 * 6 - (j.index + .5) * a) + "deg)";
+    document.getElementById("wres").innerHTML = ""; hap("medium");
+    setTimeout(() => { document.getElementById("wres").innerHTML = '<div class="name">' + (j.kind === "none" ? "😅" : t("prize")) + "</div><b>" + esc(j.label) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button>"; hap("heavy"); }, 4400); },
+  async promo() { const v = document.getElementById("promo").value; const j = await call("promo", { code: v }); if (j.error) return toast(j.error, 1);
+    if (j.kind === "discount") { toast("✅ " + t("sale") + " " + j.pct + "%"); reload(); }
+    else { sheet("<h3>🎁 " + esc(j.gift) + '</h3><div class="sub">' + t("giftuid") + '</div><input id="gu" inputmode="numeric" placeholder="' + esc(t("uidph")) + '"><div class="sp"></div><button class="btn g" data-act="giftgo" data-c="' + esc(j.code) + '">' + t("claim") + "</button>"); } },
+  async giftgo(d) { const j = await call("promo_gift", { code: d.c, uid: document.getElementById("gu").value }); if (j.error) return toast(j.error, 1); closeSheet(); toast(t("sent")); reload(); },
+  async bday() { const j = await call("bday", { date: document.getElementById("bday").value }); if (j.error) return toast(j.error, 1); toast(t("sent")); reload(); },
+  gifts() { tab = "set"; render(); window.scrollTo(0, 0); },
+  claim(d) { sheet("<h3>🎁 " + t("claim") + '</h3><div class="sub">' + t("giftuid") + '</div><input id="gu" inputmode="numeric" value="' + esc(S.uid) + '" placeholder="' + esc(t("uidph")) + '"><div class="sp"></div><button class="btn g" data-act="claimgo" data-w="' + d.w + '">' + t("claim") + "</button>"); },
+  async claimgo(d) { const j = await call("gclaim", { wid: +d.w, uid: document.getElementById("gu").value }); if (j.error) return toast(j.error, 1); closeSheet(); toast(t("sent")); reload(); }
+};
+document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || !acts[el.dataset.act]) return; if (el.dataset.act === "ovclose" && e.target !== el) return; acts[el.dataset.act](el.dataset); });
+
+/* ---------- snow (Dec–Jan) ---------- */
+(function () { const m = new Date().getMonth(); if (m !== 11 && m !== 0) return;
+  const c = document.getElementById("snow"), x = c.getContext("2d"); let W, H, f = [];
+  function rs() { W = c.width = innerWidth; H = c.height = innerHeight; } rs(); addEventListener("resize", rs);
+  for (let i = 0; i < 45; i++) f.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: Math.random() * 2 + 1, v: Math.random() * .6 + .3 });
+  (function loop() { x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.7)"; f.forEach(p => { p.y += p.v; p.x += Math.sin(p.y / 40) * .3; if (p.y > H) { p.y = -5; p.x = Math.random() * W; } x.beginPath(); x.arc(p.x % W, p.y, p.r, 0, 6.3); x.fill(); }); requestAnimationFrame(loop); })();
+})();
+
+document.documentElement.classList.toggle("light", light);
+if (!API) document.getElementById("app").innerHTML = '<div class="empty">' + esc(t("nobot")) + "</div>"; else reload();
 </script>
 </body>
 </html>
