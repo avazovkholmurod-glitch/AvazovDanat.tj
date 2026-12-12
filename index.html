@@ -117,6 +117,28 @@ html.light .sheet{background:#f7f5ff}
 .fileb{display:block;text-align:center;padding:16px;border:2px dashed var(--accent);border-radius:16px;font-weight:700;color:var(--accent2);margin:10px 0}
 .prev{width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:8px 0}
 .load{text-align:center;padding:60px 0;color:var(--hint)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes shine{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes spinslow{to{transform:rotate(360deg)}}
+.page>*{animation:fadeUp .45s both}
+.page>*:nth-child(2){animation-delay:.05s}.page>*:nth-child(3){animation-delay:.1s}.page>*:nth-child(4){animation-delay:.15s}
+.page>*:nth-child(5){animation-delay:.2s}.page>*:nth-child(6){animation-delay:.25s}.page>*:nth-child(n+7){animation-delay:.3s}
+.page>.hero{background-size:220% 220%;animation:fadeUp .45s both,shift 9s ease infinite}
+.page>.hero::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 5s ease-in-out infinite}
+.page>.b1{animation:fadeUp .45s both,pulse 2.8s .6s ease-in-out infinite}
+.hero .amt{animation:pop .6s .1s both}
+.btn,.game,.prod,.chip,.stat,.set,.tab{transition:transform .12s,background .2s,box-shadow .2s}
+.btn:active,.game:active,.prod:active,.chip:active,.stat:active,.banner:active{transform:scale(.95)}
+.game{box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.nav div.on b{animation:bob 1.6s ease-in-out infinite}
+.banner .ic{animation:bob 2s ease-in-out infinite}
+.mus{animation:spinslow 6s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -133,6 +155,7 @@ const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === n
              set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 let S = null, tab = "home", lang = LS.get("lang", "tg"), light = LS.get("light", "0") === "1", sound = LS.get("sound", "1") === "1";
 let hTab = "orders", hFilter = "all", fTop = "month", busy = false;
+let musicOn = LS.get("music", "1") === "1", animOn = LS.get("anim", "1") === "1";
 
 const TX = {
  tg: { home:"Асосӣ", hist:"Таърих", friends:"Дӯстон", set:"Танзимот", balance:"Баланс", topup:"Пур кардан", support:"Дастгирӣ",
@@ -148,7 +171,7 @@ const TX = {
   okq:"✅ Қабул шуд! Админ ба зудӣ месанҷад.", paid:"✅ Аз баланс пардохт шуд! Админ ба зудӣ иҷро мекунад.", neterr:"Алоқа нест. Боз кӯшиш кунед.",
   nobot:"Ботро аз тугмаи «Меню» дубора кушоед.", close:"Пӯшидан", back:"Бозгашт", uidbad:"UID-ро дуруст ворид кунед (5–15 рақам)",
   pickprod:"Маҳсулотро интихоб кунед", nogames:"Ҳоло маҳсулот нест.", sale:"Тахфиф", wheelhint:"Ҷоизаҳо", chan:"Канали мо", giftuid:"UID-и бозӣ барои тӯҳфа",
-  nobal:"Баланс кифоя нест", payinfo:"Маълумоти пардохт", yourbal:"Баланси шумо", pcs:"маҳсулот", from:"аз", admin:"Админ-панел (дар чат)", sent:"Фиристода шуд ✅", bonusdisc:"Тахфифи бонус" },
+  nobal:"Баланс кифоя нест", music:"Мусиқӣ", anim:"Аниматсия", payinfo:"Маълумоти пардохт", yourbal:"Баланси шумо", pcs:"маҳсулот", from:"аз", admin:"Админ-панел (дар чат)", sent:"Фиристода шуд ✅", bonusdisc:"Тахфифи бонус" },
  ru: { home:"Главная", hist:"История", friends:"Друзья", set:"Настройки", balance:"Баланс", topup:"Пополнить", support:"Поддержка",
   games:"Игры", wheel:"Колесо удачи", wheelsub:"Раз в 24 часа — бесплатно!", wheelwait:"Следующее колесо через", spin:"Крутить",
   prize:"🎉 Вы выиграли:", gifts:"Мои подарки", claim:"Забрать", orders:"Заказы", fin:"Финансы", all:"Все", done:"Выполнен",
@@ -162,7 +185,7 @@ const TX = {
   okq:"✅ Принято! Админ скоро проверит.", paid:"✅ Оплачено с баланса! Админ скоро выполнит.", neterr:"Нет связи. Попробуйте снова.",
   nobot:"Откройте бота заново через кнопку «Меню».", close:"Закрыть", back:"Назад", uidbad:"Введите UID правильно (5–15 цифр)",
   pickprod:"Выберите товар", nogames:"Пока нет товаров.", sale:"Скидка", wheelhint:"Призы", chan:"Наш канал", giftuid:"UID игры для подарка",
-  nobal:"Недостаточно средств", payinfo:"Данные для оплаты", yourbal:"Ваш баланс", pcs:"товаров", from:"от", admin:"Админ-панель (в чате)", sent:"Отправлено ✅", bonusdisc:"Бонусная скидка" }
+  nobal:"Недостаточно средств", music:"Музыка", anim:"Анимация", payinfo:"Данные для оплаты", yourbal:"Ваш баланс", pcs:"товаров", from:"от", admin:"Админ-панель (в чате)", sent:"Отправлено ✅", bonusdisc:"Бонусная скидка" }
 };
 const t = k => (TX[lang] && TX[lang][k]) || TX.tg[k] || k;
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -185,7 +208,7 @@ async function call(route, body) {
     return j;
   } catch (e) { return { error: t("neterr") }; }
 }
-async function reload(keepTab) { const j = await call("state"); if (j.error) { document.getElementById("app").innerHTML = '<div class="empty">' + esc(j.error) + '<div class="sp"></div><button class="btn p" data-act="retry">⟳</button></div>'; return false; } S = j; render(); return true; }
+async function reload(keepTab) { const j = await call("state"); if (j.error) { document.getElementById("app").innerHTML = '<div class="empty">' + esc(j.error) + '<div class="sp"></div><button class="btn p" data-act="retry">⟳</button></div>'; return false; } S = j; setupMusic(); startBg(); render(); return true; }
 
 /* ---------- views ---------- */
 function avatar(big) { const m = S.me; return '<div class="ava"' + (big ? ' style="width:74px;height:74px;font-size:30px"' : "") + ">" + (m.photo ? '<img src="' + esc(m.photo) + '" alt="">' : esc((m.name || "?")[0].toUpperCase())) + "</div>"; }
@@ -194,11 +217,16 @@ function vipBar() {
   const prev = v.lvl >= 0 ? v.th[v.lvl] : 0, p = Math.max(2, Math.min(100, ((S.spent - prev) / (v.next - prev)) * 100));
   return '<div class="bar"><i style="width:' + p + '%"></i></div><div class="sub">' + esc(t("tonext").replace("%s", v.next_name).replace("%s", fmt(v.next - S.spent))) + "</div>";
 }
+function hdrIcon() {
+  const st = "width:42px;height:42px;font-size:18px;background:var(--card2)";
+  if (S.music && S.music.on) return '<div class="ava' + (musicOn ? " mus" : "") + '" style="' + st + '" data-act="music">' + (musicOn ? "🎵" : "🔇") + "</div>";
+  return '<div class="ava" style="' + st + '" data-act="sound">' + (sound ? "🔊" : "🔇") + "</div>";
+}
 function vHome() {
   const m = S.me;
   let h = '<div class="between" style="margin-bottom:14px"><div class="row">' + avatar() + '<div><div class="name">' + esc(m.name) + '</div><div class="sub">' + (m.un ? "@" + esc(m.un) : "ID " + m.id) + "</div></div></div>" +
-    '<div class="row"><div class="ava" style="width:42px;height:42px;font-size:18px;background:var(--card2)" data-act="sound">' + (sound ? "🔊" : "🔇") + '</div><div class="ava" style="width:42px;height:42px;font-size:18px;background:var(--card2)" data-act="theme">' + (light ? "🌙" : "☀️") + "</div></div></div>";
-  h += '<div class="card hero"><div class="lbl">' + t("balance") + '</div><div class="amt">' + num(S.bal) + "<small>" + esc(S.cur) + "</small></div>" +
+    '<div class="row">' + hdrIcon() + '<div class="ava" style="width:42px;height:42px;font-size:18px;background:var(--card2)" data-act="theme">' + (light ? "🌙" : "☀️") + "</div></div></div>";
+  h += '<div class="card hero"><div class="lbl">' + t("balance") + '</div><div class="amt"><span data-count="' + num(S.bal) + '">' + num(S.bal) + "</span><small>" + esc(S.cur) + "</small></div>" +
     '<div class="btns"><button class="btn w" data-act="topup">➕ ' + t("topup") + "</button>" + (S.support ? '<button class="btn w" data-act="support">💬 ' + t("support") + "</button>" : '<button class="btn w" data-act="wheel">🎡 ' + t("wheel") + "</button>") + "</div></div>";
   if (S.prizes.length) h += '<div class="banner b1" data-act="wheel"><div class="ic">🎡</div><div class="grow">' + t("wheel") + "<small>" + (S.wheel_left > 0 ? t("wheelwait") + " " + dur(S.wheel_left) : t("wheelsub")) + "</small></div>›</div>";
   if (S.gifts.length) h += '<div class="banner b2" data-act="gifts"><div class="ic">🎁</div><div class="grow">' + t("gifts") + " (" + S.gifts.length + ")<small>" + t("claim") + "</small></div>›</div>";
@@ -247,7 +275,9 @@ function vSet() {
   if (S.gifts.length) h += '<div class="card"><div class="sub" style="margin-bottom:6px">🎁 ' + t("gifts") + "</div>" + S.gifts.map(g => '<div class="item"><b>' + esc(g.g) + '</b><button class="btn p sm" style="width:auto" data-act="claim" data-w="' + g.id + '">' + t("claim") + "</button></div>").join("") + "</div>";
   h += '<div class="card"><div class="set"><div class="ic">🌐</div><div class="grow"><b>' + t("lang") + '</b></div><div class="seg"><div class="' + (lang === "tg" ? "on" : "") + '" data-act="lang" data-v="tg">Тоҷикӣ</div><div class="' + (lang === "ru" ? "on" : "") + '" data-act="lang" data-v="ru">Русский</div></div></div>' +
     '<div class="set"><div class="ic">🌙</div><div class="grow"><b>' + t("dark") + "</b></div>" + sw(!light, "theme") + "</div>" +
-    '<div class="set"><div class="ic">🔊</div><div class="grow"><b>' + t("sounds") + "</b></div>" + sw(sound, "sound") + "</div></div>";
+    (S.music && S.music.on ? '<div class="set"><div class="ic">🎵</div><div class="grow"><b>' + t("music") + "</b></div>" + sw(musicOn, "music") + "</div>" : "") +
+    '<div class="set"><div class="ic">🔊</div><div class="grow"><b>' + t("sounds") + "</b></div>" + sw(sound, "sound") + "</div>" +
+    '<div class="set"><div class="ic">✨</div><div class="grow"><b>' + t("anim") + "</b></div>" + sw(animOn, "anim") + "</div></div>";
   if (S.support) h += '<div class="card"><div class="set" data-act="support"><div class="ic">💬</div><div class="grow"><b>' + t("support") + "</b></div>›</div>" + (S.channel ? '<div class="set" data-act="channel"><div class="ic">📢</div><div class="grow"><b>' + t("chan") + "</b></div>›</div>" : "") + "</div>";
   if (S.admin) h += '<div class="card"><div class="set" data-act="admin"><div class="ic">⚙️</div><div class="grow"><b>' + t("admin") + "</b></div>›</div></div>";
   return h;
@@ -255,7 +285,8 @@ function vSet() {
 function render() {
   if (!S) return;
   const app = document.getElementById("app");
-  app.innerHTML = { home: vHome, hist: vHist, friends: vFriends, set: vSet }[tab]();
+  app.innerHTML = '<div class="page">' + { home: vHome, hist: vHist, friends: vFriends, set: vSet }[tab]() + "</div>";
+  countUp();
   document.getElementById("nav").innerHTML = [["home", "🏠", t("home")], ["hist", "🕘", t("hist")], ["friends", "👥", t("friends")], ["set", "👤", t("set")]]
     .map(x => '<div class="' + (tab === x[0] ? "on" : "") + '" data-act="tab" data-v="' + x[0] + '"><b>' + x[1] + "</b>" + x[2] + "</div>").join("");
   document.documentElement.classList.toggle("light", light);
@@ -322,6 +353,8 @@ const acts = {
   tab(d) { tab = d.v; render(); window.scrollTo(0, 0); hap(); },
   htab(d) { hTab = d.v; render(); }, hfilter(d) { hFilter = d.v; render(); }, ftop(d) { fTop = d.v; render(); },
   sound() { sound = !sound; LS.set("sound", sound ? "1" : "0"); render(); hap(); },
+  music() { musicOn = !musicOn; LS.set("music", musicOn ? "1" : "0"); if (musicOn) playMusic(); else bgm.pause(); render(); },
+  anim() { animOn = !animOn; LS.set("anim", animOn ? "1" : "0"); startBg(); render(); },
   theme() { light = !light; LS.set("light", light ? "1" : "0"); render(); },
   lang(d) { lang = d.v; LS.set("lang", lang); render(); },
   support() { tgLink("https://t.me/" + S.support); }, channel() { tgLink("https://t.me/" + S.channel); },
@@ -333,13 +366,13 @@ const acts = {
   pick(d) { SH.pid = +d.p; sheet(shopView()); },
   next() { if (!/^\d{5,15}$/.test(SH.uid)) return toast(t("uidbad"), 1); SH.step = 2; const p = SH.game.prods.find(x => x.id === SH.pid); SH.game = Object.assign({}, SH.game); SH.title = p.t; sheet(shopView()); },
   async paybal() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "balance" }); busy = false;
-    if (j.error) return toast(j.error, 1); SH.step = 4; SH.msg = t("paid"); sheet(shopView()); hap("medium"); },
+    if (j.error) return toast(j.error, 1); SH.step = 4; SH.msg = t("paid"); sheet(shopView()); hap("medium"); confetti(); },
   async payshot() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "receipt" }); busy = false;
     if (j.error) return toast(j.error, 1); SH.oid = j.oid; SH.payment = j.payment; SH.step = 3; FILE = null; sheet(shopView()); },
   async sendshot() { if (busy || !FILE) return; busy = true; let j;
     if (SH && SH.step === 3) j = await call("receipt", { oid: SH.oid, img: FILE }); else j = await call("topup", { amount: TP.amount, img: FILE });
     busy = false; if (j.error) return toast(j.error, 1);
-    if (SH && SH.step === 3) { SH.step = 4; SH.msg = t("okq"); sheet(shopView()); } else { TP.step = 3; TP.msg = t("okq"); sheet(topupView()); } FILE = null; hap("medium"); },
+    if (SH && SH.step === 3) { SH.step = 4; SH.msg = t("okq"); sheet(shopView()); } else { TP.step = 3; TP.msg = t("okq"); sheet(topupView()); } FILE = null; hap("medium"); confetti(); },
   topup() { FILE = null; SH = null; TP = { step: 1, amount: "" }; sheet(topupView()); },
   tpamt(d) { TP.amount = d.a; sheet(topupView()); },
   tpnext() { const v = parseFloat(String(TP.amount).replace(",", ".")); if (!(v > 0)) return toast(t("amount") + "?", 1); TP.step = 2; FILE = null; sheet(topupView()); },
@@ -347,7 +380,7 @@ const acts = {
   async spin() { if (busy) return; busy = true; const j = await call("wheel"); busy = false; if (j.error) return toast(j.error, 1);
     const svg = document.getElementById("wheelsvg"), a = 360 / j.segments.length; svg.style.transform = "rotate(" + (360 * 6 - (j.index + .5) * a) + "deg)";
     document.getElementById("wres").innerHTML = ""; hap("medium");
-    setTimeout(() => { document.getElementById("wres").innerHTML = '<div class="name">' + (j.kind === "none" ? "😅" : t("prize")) + "</div><b>" + esc(j.label) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button>"; hap("heavy"); }, 4400); },
+    setTimeout(() => { document.getElementById("wres").innerHTML = '<div class="name">' + (j.kind === "none" ? "😅" : t("prize")) + "</div><b>" + esc(j.label) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button>"; hap("heavy"); if (j.kind !== "none") confetti(); }, 4400); },
   async promo() { const v = document.getElementById("promo").value; const j = await call("promo", { code: v }); if (j.error) return toast(j.error, 1);
     if (j.kind === "discount") { toast("✅ " + t("sale") + " " + j.pct + "%"); reload(); }
     else { sheet("<h3>🎁 " + esc(j.gift) + '</h3><div class="sub">' + t("giftuid") + '</div><input id="gu" inputmode="numeric" placeholder="' + esc(t("uidph")) + '"><div class="sp"></div><button class="btn g" data-act="giftgo" data-c="' + esc(j.code) + '">' + t("claim") + "</button>"); } },
@@ -359,13 +392,67 @@ const acts = {
 };
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el || !acts[el.dataset.act]) return; if (el.dataset.act === "ovclose" && e.target !== el) return; acts[el.dataset.act](el.dataset); });
 
-/* ---------- snow (Dec–Jan) ---------- */
-(function () { const m = new Date().getMonth(); if (m !== 11 && m !== 0) return;
-  const c = document.getElementById("snow"), x = c.getContext("2d"); let W, H, f = [];
-  function rs() { W = c.width = innerWidth; H = c.height = innerHeight; } rs(); addEventListener("resize", rs);
-  for (let i = 0; i < 45; i++) f.push({ x: Math.random() * 1000, y: Math.random() * 1000, r: Math.random() * 2 + 1, v: Math.random() * .6 + .3 });
-  (function loop() { x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.7)"; f.forEach(p => { p.y += p.v; p.x += Math.sin(p.y / 40) * .3; if (p.y > H) { p.y = -5; p.x = Math.random() * W; } x.beginPath(); x.arc(p.x % W, p.y, p.r, 0, 6.3); x.fill(); }); requestAnimationFrame(loop); })();
-})();
+/* ---------- animated background (admin chooses: snow / stars / bubbles / none) ---------- */
+let bgStop = null;
+function startBg() {
+  if (bgStop) { bgStop(); bgStop = null; }
+  const kind = S ? S.anim : "snow";
+  const c = document.getElementById("snow"), x = c.getContext("2d");
+  let W = c.width = innerWidth, H = c.height = innerHeight;
+  x.clearRect(0, 0, W, H);
+  if (!animOn || kind === "none") return;
+  let run = true; const P = [], R = Math.random;
+  const n = kind === "bubbles" ? 22 : kind === "stars" ? 55 : 45;
+  for (let i = 0; i < n; i++) P.push({ x: R() * W, y: R() * H, r: kind === "bubbles" ? R() * 14 + 6 : R() * 2 + 1, v: R() * .6 + .3, p: R() * 6 });
+  const onrs = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  addEventListener("resize", onrs);
+  (function loop() {
+    if (!run) return;
+    x.clearRect(0, 0, W, H);
+    P.forEach(p => {
+      if (kind === "snow") { p.y += p.v; p.x += Math.sin(p.y / 40) * .3; if (p.y > H) { p.y = -5; p.x = R() * W; } x.fillStyle = "rgba(255,255,255,.75)"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.3); x.fill(); }
+      else if (kind === "stars") { p.p += .03; x.fillStyle = "rgba(255,255,255," + (.25 + .6 * Math.abs(Math.sin(p.p))) + ")"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.3); x.fill(); }
+      else { p.y -= p.v; p.x += Math.sin(p.y / 50 + p.p) * .4; if (p.y < -20) { p.y = H + 20; p.x = R() * W; } x.strokeStyle = "rgba(164,139,255,.55)"; x.fillStyle = "rgba(164,139,255,.12)"; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.3); x.fill(); x.stroke(); }
+    });
+    requestAnimationFrame(loop);
+  })();
+  bgStop = () => { run = false; removeEventListener("resize", onrs); x.clearRect(0, 0, W, H); };
+}
+
+/* ---------- confetti ---------- */
+function confetti() {
+  if (!animOn) return;
+  const c = document.createElement("canvas"); c.style.cssText = "position:fixed;inset:0;z-index:120;pointer-events:none";
+  c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+  const x = c.getContext("2d"), cols = ["#7c5cff", "#ff7a18", "#2fd27f", "#ffb020", "#ff5c6c", "#3aa0ff"], R = Math.random, P = [];
+  for (let i = 0; i < 110; i++) P.push({ x: c.width / 2, y: c.height * .45, vx: (R() - .5) * 14, vy: R() * -13 - 3, s: R() * 7 + 4, r: R() * 6, vr: (R() - .5) * .4, c: cols[i % cols.length] });
+  const t0 = performance.now();
+  (function loop(ts) {
+    const dt = ts - t0; x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.globalAlpha = Math.max(0, 1 - dt / 1900); x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); });
+    if (dt < 1900) requestAnimationFrame(loop); else c.remove();
+  })(t0);
+}
+
+/* ---------- count-up for the balance ---------- */
+function countUp() {
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const to = parseFloat(el.dataset.count); if (!(to > 0) || !animOn) return;
+    const t0 = performance.now();
+    (function step(ts) { const k = Math.min(1, (ts - t0) / 800), e = 1 - Math.pow(1 - k, 3); el.textContent = num(to * e); if (k < 1) requestAnimationFrame(step); })(t0);
+  });
+}
+
+/* ---------- background music (the admin can change the track from the bot) ---------- */
+const bgm = new Audio(); bgm.loop = true; bgm.volume = .5; bgm.preload = "none";
+function setupMusic() {
+  if (!S || !S.music || !S.music.on || !API) return;
+  const src = API + "/api/music?v=" + S.music.v;
+  if (bgm.dataset.src !== src) { bgm.dataset.src = src; bgm.src = src; }
+}
+function playMusic() { if (musicOn && S && S.music && S.music.on) { const p = bgm.play(); if (p && p.catch) p.catch(() => {}); } }
+document.addEventListener("pointerdown", () => { if (musicOn && bgm.paused) playMusic(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) bgm.pause(); else if (musicOn) playMusic(); });
 
 document.documentElement.classList.toggle("light", light);
 if (!API) document.getElementById("app").innerHTML = '<div class="empty">' + esc(t("nobot")) + "</div>"; else reload();
