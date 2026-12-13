@@ -140,6 +140,14 @@ html.light .sheet{background:#f7f5ff}
 .mus{animation:spinslow 6s linear infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* шиша: беранг, видео аз паси он намоён */
+html:not(.light) .card,html:not(.light) .page>.hero,html:not(.light) .game,html:not(.light) .banner,html:not(.light) .nav,html:not(.light) .btn{
+background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important;
+backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+html:not(.light) .page>.hero::after{display:none}
+html:not(.light) .nav div{color:#fff}
+html:not(.light) .nav div.on{background:rgba(255,255,255,.14)}
 </style>
 </head>
 <body>
