@@ -227,13 +227,10 @@ function hdrIcon() {
 function vHome() {
   const m = S.me;
   let h = '<div class="between" style="margin-bottom:14px"><div class="row">' + avatar() + '<div><div class="name">' + esc(m.name) + '</div><div class="sub">' + (m.un ? "@" + esc(m.un) : "ID " + m.id) + "</div></div></div>" +
-    '<div class="row">' + hdrIcon() + '<div class="ava" style="width:42px;height:42px;font-size:18px;background:var(--card2)" data-act="theme">' + (light ? "🌙" : "☀️") + "</div></div></div>";
+    "</div>";
   h += '<div class="card hero"><div class="lbl">' + t("balance") + '</div><div class="amt"><span data-count="' + num(S.bal) + '">' + num(S.bal) + "</span><small>" + esc(S.cur) + "</small></div>" +
-    '<div class="btns"><button class="btn w" data-act="topup">➕ ' + t("topup") + "</button>" + (S.support ? '<button class="btn w" data-act="support">💬 ' + t("support") + "</button>" : '<button class="btn w" data-act="wheel">🎡 ' + t("wheel") + "</button>") + "</div></div>";
-  if (S.prizes.length) h += '<div class="banner b1" data-act="wheel"><div class="ic">🎡</div><div class="grow">' + t("wheel") + "<small>" + (S.wheel_left > 0 ? t("wheelwait") + " " + dur(S.wheel_left) : t("wheelsub")) + "</small></div>›</div>";
+    '<div class="btns"><button class="btn w" data-act="topup">➕ ' + t("topup") + "</button>" + "</div></div>";
   if (S.gifts.length) h += '<div class="banner b2" data-act="gifts"><div class="ic">🎁</div><div class="grow">' + t("gifts") + " (" + S.gifts.length + ")<small>" + t("claim") + "</small></div>›</div>";
-  if (S.bonus) h += '<div class="banner b2"><div class="ic">🏷</div><div class="grow">' + t("bonusdisc") + ": " + S.bonus.pct + "%<small>" + dur(S.bonus.left) + "</small></div></div>";
-  h += '<div class="card">' + vipBar() + "</div>";
   h += "<h2>" + t("games") + "</h2>";
   if (!S.games.length) h += '<div class="empty">' + t("nogames") + "</div>";
   else h += '<div class="games">' + S.games.map((g, i) => '<div class="game g' + (i % 4) + '" data-act="shop" data-g="' + g.id + '">' + esc(g.name) + "<small>" + g.prods.length + " " + t("pcs") + " · " + t("from") + " " + fmt(Math.min.apply(null, g.prods.map(p => p.p))) + "</small></div>").join("") + "</div>";
@@ -247,7 +244,7 @@ function vHist() {
     h += '<div class="chips">' + Object.keys(F).map(k => '<div class="chip ' + (hFilter === k ? "on" : "") + '" data-act="hfilter" data-v="' + k + '">' + F[k] + "</div>").join("") + "</div>";
     const list = S.orders.filter(o => hFilter === "all" || (hFilter === "cancel" ? (o.status === "rejected" || o.status === "cancelled") : o.status === hFilter));
     if (!list.length) return h + '<div class="card empty">📦<br>' + t("noorders") + '<div class="sp"></div><button class="btn p" data-act="tab" data-v="home">🛒</button></div>';
-    h += '<div class="card">' + list.map(o => '<div class="item"><div><b>#' + o.id + " " + esc(o.title) + '</b><span class="sub">' + esc(o.game) + " · UID " + esc(o.uid) + " · " + dt(o.t) + "</span><br>" + stLabel(o.status) + '</div><b>' + fmt(o.price) + "</b></div>").join("") + "</div>";
+    h += '<div class="card">' + list.map(o => '<div class="item"><div><b>#' + o.id + " " + esc(o.title) + '</b><span class="sub">' + esc(o.game) + " · UID " + esc(o.uid) + " · " + dt(o.t) + "</span><br>" + stLabel(o.status) + orderBtns(o) + '</div><b>' + fmt(o.price) + "</b></div>").join("") + "</div>";
   } else {
     const items = S.fin.map(f => ({ t: f.t, a: f.d, r: f.r })).concat(S.topups.filter(x => x.s === "wait").map(x => ({ t: x.t, a: x.a, r: "⏳ " + t("topup") + " #" + x.id, pend: 1 })));
     items.sort((a, b) => b.t - a.t);
@@ -255,6 +252,15 @@ function vHist() {
     h += '<div class="card">' + items.map(f => '<div class="item"><div><b>' + esc(f.r) + '</b><span class="sub">' + dt(f.t) + '</span></div><b class="' + (f.pend ? "" : f.a > 0 ? "pos" : "neg") + '">' + (f.a > 0 ? "+" : "") + fmt(f.a) + "</b></div>").join("") + "</div>";
   }
   return h;
+}
+function orderBtns(o) {
+  const ru = lang !== "tg", b = (act, txt, extra) => '<button class="btn sm" style="width:auto;margin:6px 6px 0 0" data-act="' + act + '" data-o="' + o.id + '"' + (extra || "") + ">" + txt + "</button>";
+  let h = "<div>";
+  if (o.status === "wait") h += b("ocancel", ru ? "Отменить" : "Бекор кардан");
+  if (o.status === "done" && !o.rating) h += [1, 2, 3, 4, 5].map(n => b("orate", n + "⭐", ' data-n="' + n + '"')).join("");
+  if (o.rating) h += '<span class="sub">' + "⭐".repeat(o.rating) + "</span> ";
+  if (o.status !== "wait" && o.gid && o.pid) h += b("orepeat", ru ? "Купить снова" : "Дубора харидан");
+  return h + "</div>";
 }
 function vFriends() {
   const r = S.ref;
@@ -269,11 +275,11 @@ function vFriends() {
 function sw(on, act) { return '<div class="sw ' + (on ? "on" : "") + '" data-act="' + act + '"></div>'; }
 function vSet() {
   const m = S.me, v = S.vip;
-  let h = "<h1>" + t("profile") + '</h1><div class="card"><div class="row" style="margin-bottom:14px">' + avatar(true) + '<div class="grow"><div class="name">' + esc(m.name) + '</div><span class="pill">' + esc(v.name || t("level") + " 1") + '</span><div class="sub" style="margin-top:6px">' + (m.un ? "@" + esc(m.un) + " · " : "") + "ID: " + m.id + "</div></div></div>" +
+  let h = "<h1>" + t("profile") + '</h1><div class="card"><div class="row" style="margin-bottom:14px">' + avatar(true) + '<div class="grow"><div class="name">' + esc(m.name) + '</div><div class="sub" style="margin-top:6px">' + (m.un ? "@" + esc(m.un) + " · " : "") + "ID: " + m.id + "</div></div></div>" +
     '<div class="btns"><div class="card" style="margin:0"><div class="sub">' + t("balance") + '</div><div class="name">' + fmt(S.bal) + '</div></div><div class="card" style="margin:0"><div class="sub">' + t("spent") + '</div><div class="name">' + fmt(S.spent) + "</div></div></div>" + vipBar() +
     '<button class="btn p" data-act="topup" style="margin-top:8px">➕ ' + t("topup") + "</button></div>";
   h += '<div class="card"><div class="sub" style="margin-bottom:8px">🎟 ' + t("promo") + '</div><div class="row"><input id="promo" placeholder="' + esc(t("promoph")) + '" value="' + esc(S.promo) + '" style="text-transform:uppercase"><button class="btn p sm" style="width:auto" data-act="promo">' + t("apply") + "</button></div>" +
-    '<div class="sub" style="margin:14px 0 8px">🎂 ' + t("bday") + "</div>" + (S.bday ? '<b>' + esc(S.bday.split("-").reverse().join(".")) + "</b>" : '<div class="row"><input id="bday" placeholder="' + esc(t("bdayph")) + '"><button class="btn p sm" style="width:auto" data-act="bday">' + t("save") + "</button></div>") + "</div>";
+    "</div>";
   if (S.gifts.length) h += '<div class="card"><div class="sub" style="margin-bottom:6px">🎁 ' + t("gifts") + "</div>" + S.gifts.map(g => '<div class="item"><b>' + esc(g.g) + '</b><button class="btn p sm" style="width:auto" data-act="claim" data-w="' + g.id + '">' + t("claim") + "</button></div>").join("") + "</div>";
   h += '<div class="card"><div class="set"><div class="ic">🌐</div><div class="grow"><b>' + t("lang") + '</b></div><div class="seg"><div class="' + (lang === "tg" ? "on" : "") + '" data-act="lang" data-v="tg">Тоҷикӣ</div><div class="' + (lang === "ru" ? "on" : "") + '" data-act="lang" data-v="ru">Русский</div></div></div>' +
     '<div class="set"><div class="ic">🌙</div><div class="grow"><b>' + t("dark") + "</b></div>" + sw(!light, "theme") + "</div>" +
@@ -363,6 +369,11 @@ const acts = {
   admin() { tgLink("https://t.me/" + S.bot + "?start=a_admin"); setTimeout(() => tg && tg.close(), 500); },
   share() { tgLink("https://t.me/share/url?url=" + encodeURIComponent(S.ref.link) + "&text=" + encodeURIComponent("🎮")); },
   copy() { copyText(S.ref.link); },
+  ocancel(d) { const ru = lang !== "tg"; sheet("<h3>" + (ru ? "Отменить заказ #" : "Бекор кардани фармоиши #") + +d.o + '?</h3><button class="btn p" data-act="ocancelyes" data-o="' + +d.o + '">' + (ru ? "Да, отменить" : "Ҳа, бекор кун") + "</button>"); },
+  async ocancelyes(d) { if (busy) return; busy = true; const j = await call("cancel", { oid: +d.o }); busy = false; closeSheet(); if (j.error) toast(j.error, 1); reload(); },
+  async orate(d) { if (busy) return; busy = true; const j = await call("rate", { oid: +d.o, n: +d.n }); busy = false; if (j.error) toast(j.error, 1); reload(); },
+  orepeat(d) { const o = S.orders.find(x => x.id == d.o), g = S.games.find(x => x.id === o.gid); if (!g || !g.prods.some(p => p.id === o.pid)) return toast(t("nogames"), 1);
+    FILE = null; SH = { game: g, uid: o.uid, pid: o.pid, promo: S.promo || "", step: 1 }; sheet(shopView()); },
   close() { closeSheet(); }, ovclose() { closeSheet(); }, done() { closeSheet(); reload(); },
   shop(d) { const g = S.games.find(x => x.id == d.g); FILE = null; SH = { game: g, uid: S.uid || "", pid: 0, promo: S.promo || "", step: 1 }; sheet(shopView()); hap(); },
   pick(d) { SH.pid = +d.p; sheet(shopView()); },
