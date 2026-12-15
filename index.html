@@ -142,7 +142,7 @@ html.light .sheet{background:#f7f5ff}
 
 
 /* шиша: беранг, видео аз паси он намоён */
-html:not(.light) .card,html:not(.light) .page>.hero,html:not(.light) .game,html:not(.light) .banner,html:not(.light) .nav,html:not(.light) .btn{
+html:not(.light) .card,html:not(.light) .page>.hero,html:not(.light) .game,html:not(.light) .banner,html:not(.light) .nav,html:not(.light) .btn:not(.p):not(.g):not(.w){
 background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important;
 backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 html:not(.light) .page>.hero::after{display:none}
@@ -152,13 +152,37 @@ html:not(.light) .nav div.on{background:rgba(255,255,255,.14)}
 /* шаффофӣ ва видеои равшан */
 .cp{color:var(--ok);font-weight:800;text-decoration:underline}
 html:not(.light) #bgv{opacity:1;filter:none}
-html:not(.light) .card,html:not(.light) .page>.hero,html:not(.light) .game,html:not(.light) .banner,html:not(.light) .nav,html:not(.light) .btn{
+html:not(.light) .card,html:not(.light) .page>.hero,html:not(.light) .game,html:not(.light) .banner,html:not(.light) .nav,html:not(.light) .btn:not(.p):not(.g):not(.w){
 background:rgba(255,255,255,.02)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
 html:not(.light) .ov{background:rgba(0,0,0,.1)}
 html:not(.light) .sheet{background:rgba(13,11,31,.3)}
 html:not(.light) .prod,html:not(.light) .pre,html:not(.light) input,html:not(.light) textarea{background:rgba(0,0,0,.3)}
 html:not(.light) .sheet{text-shadow:0 1px 4px rgba(0,0,0,.9)}
 body:has(.ov) #app,body:has(.ov) #nav{visibility:hidden}
+
+/* зебоии нав ва чархи бахт */
+.nav{padding:7px!important;gap:4px;border-radius:30px!important}
+.nav div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 2px!important;border-radius:23px!important;font-size:11.5px!important;font-weight:700;position:relative;transition:background .25s,color .25s,transform .15s}
+.nav div svg{width:25px;height:25px;display:block;transition:transform .25s}
+.nav div span{line-height:1;white-space:nowrap}
+.nav div.on svg{transform:translateY(-2px) scale(1.12);animation:none}
+html:not(.light) .nav{background:linear-gradient(180deg,rgba(40,34,84,.5),rgba(14,11,34,.62))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 10px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+html:not(.light) .nav div{color:rgba(255,255,255,.62)!important}
+html:not(.light) .nav div.on{color:#fff!important;background:linear-gradient(135deg,#8f6bff,#5b34e8)!important;box-shadow:0 6px 18px rgba(124,92,255,.55),inset 0 1px 0 rgba(255,255,255,.35)}
+html.light .nav div.on{color:#fff;background:linear-gradient(135deg,#8f6bff,#5b34e8)}
+.nav div:active{transform:scale(.93)}
+.wtitle{text-align:center;font-size:22px;font-weight:800;background:linear-gradient(90deg,#fff3b0,#ffc83d,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wheelbox{width:min(310px,82vw)!important;height:min(310px,82vw)!important;margin:16px auto 12px!important;filter:drop-shadow(0 0 22px rgba(255,190,60,.35))}
+.ptr{width:36px!important;height:42px;top:-14px!important;z-index:4}
+.wheel{border-radius:50%;transition:transform 5s cubic-bezier(.1,.75,.12,1)!important}
+.bulb{fill:#fff3b0;animation:blink 1s steps(1) infinite}
+.bulb.b1{animation-delay:.5s}
+@keyframes blink{0%{fill:#fff3b0;opacity:1}50%{fill:#ff9d2e;opacity:.55}}
+.wspin{font-size:18px;padding:16px!important;box-shadow:0 0 24px rgba(47,210,127,.55)!important;animation:pulse 1.6s ease-in-out infinite}
+.wwait{padding:14px;border-radius:16px;background:rgba(255,255,255,.08);font-weight:700}
+.wwin{padding:14px 10px;border-radius:20px;margin-bottom:12px;background:linear-gradient(135deg,rgba(255,200,61,.22),rgba(255,120,40,.16));border:1px solid rgba(255,200,61,.5);animation:pop .5s both}
+.wwin span{font-size:44px;display:block}.wwin small{display:block;color:var(--hint);margin-top:2px}.wwin b{display:block;font-size:20px;margin-top:4px;color:#ffd86b}
+.wlose{padding:14px;border-radius:18px;margin-bottom:12px;background:rgba(255,255,255,.07);font-weight:700;line-height:1.4;animation:pop .4s both}
 </style>
 </head>
 <body>
@@ -233,11 +257,8 @@ async function reload(keepTab) { const j = await call("state"); if (j.error) { d
 
 /* ---------- views ---------- */
 function avatar(big) { const m = S.me; return '<div class="ava"' + (big ? ' style="width:74px;height:74px;font-size:30px"' : "") + ">" + (m.photo ? '<img src="' + esc(m.photo) + '" alt="">' : esc((m.name || "?")[0].toUpperCase())) + "</div>"; }
-function vipBar() {
-  const v = S.vip; if (!v.next) return '<div class="sub">' + esc(v.name || "") + " 🏆</div>";
-  const prev = v.lvl >= 0 ? v.th[v.lvl] : 0, p = Math.max(2, Math.min(100, ((S.spent - prev) / (v.next - prev)) * 100));
-  return '<div class="bar"><i style="width:' + p + '%"></i></div><div class="sub">' + esc(t("tonext").replace("%s", v.next_name).replace("%s", fmt(v.next - S.spent))) + "</div>";
-}
+const NAVI = {"home": "<path d=\"M3 11.5 12 4l9 7.5\"/><path d=\"M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10\"/>", "hist": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>", "friends": "<circle cx=\"9\" cy=\"8.5\" r=\"3.3\"/><path d=\"M2.8 19c.4-3.4 3-5.3 6.2-5.3s5.8 1.9 6.2 5.3\"/><circle cx=\"17.2\" cy=\"9.3\" r=\"2.5\"/><path d=\"M17.4 14.2c2.3.2 3.9 1.7 4.3 4.3\"/>", "set": "<circle cx=\"12\" cy=\"8.5\" r=\"3.8\"/><path d=\"M4.5 20c.5-4 3.5-6.2 7.5-6.2s7 2.2 7.5 6.2\"/>"};
+function vipBar() { return ""; }
 function hdrIcon() {
   const st = "width:42px;height:42px;font-size:18px;background:var(--card2)";
   if (S.music && S.music.on) return '<div class="ava' + (musicOn ? " mus" : "") + '" style="' + st + '" data-act="music">' + (musicOn ? "🎵" : "🔇") + "</div>";
@@ -313,8 +334,8 @@ function render() {
   const app = document.getElementById("app");
   app.innerHTML = '<div class="page">' + { home: vHome, hist: vHist, friends: vFriends, set: vSet }[tab]() + "</div>";
   countUp();
-  document.getElementById("nav").innerHTML = [["home", "🏠", t("home")], ["hist", "🕘", t("hist")], ["friends", "👥", t("friends")], ["set", "👤", t("set")]]
-    .map(x => '<div class="' + (tab === x[0] ? "on" : "") + '" data-act="tab" data-v="' + x[0] + '"><b>' + x[1] + "</b>" + x[2] + "</div>").join("");
+  document.getElementById("nav").innerHTML = [["home", t("home")], ["hist", t("hist")], ["friends", t("friends")], ["set", t("set")]]
+    .map(x => '<div class="' + (tab === x[0] ? "on" : "") + '" data-act="tab" data-v="' + x[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + NAVI[x[0]] + "</svg><span>" + x[1] + "</span></div>").join("");
   document.documentElement.classList.toggle("light", light);
 }
 
@@ -363,16 +384,29 @@ function topupView() {
 }
 let TP = null;
 function wheelSVG(segs) {
-  const n = segs.length, a = 360 / n, cols = ["#7c5cff", "#ff7a18", "#2fd27f", "#d6246e", "#3a7bd5", "#ffb020", "#11998e", "#8e2de2"];
-  let s = '<svg class="wheel" id="wheelsvg" viewBox="-130 -130 260 260">';
-  segs.forEach((lb, i) => { const a0 = (i * a - 90) * Math.PI / 180, a1 = ((i + 1) * a - 90) * Math.PI / 180, R = 125;
-    s += '<path d="M0 0 L' + R * Math.cos(a0) + " " + R * Math.sin(a0) + " A" + R + " " + R + " 0 " + (a > 180 ? 1 : 0) + " 1 " + R * Math.cos(a1) + " " + R * Math.sin(a1) + ' Z" fill="' + cols[i % cols.length] + '" stroke="#fff" stroke-opacity=".5"/>';
-    const am = (i + .5) * a - 90; s += '<text transform="rotate(' + am + ') translate(52 0)" font-size="9" fill="#fff" font-weight="700" dominant-baseline="middle">' + esc(lb.length > 14 ? lb.slice(0, 13) + "…" : lb) + "</text>"; });
-  return s + '<circle r="14" fill="#fff"/></svg>';
+  const n = segs.length, a = 360 / n, R = 120, P = [["#9b7bff", "#5b34e8"], ["#ffb347", "#f0650a"], ["#4be3a0", "#0f9d63"], ["#ff5fa2", "#b81c63"], ["#5aa9ff", "#1f5fc9"], ["#ffd86b", "#e59a00"], ["#34d3c4", "#0c8a86"], ["#c06bff", "#7a1fc4"]];
+  const pt = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+  let s = '<svg class="wheel" id="wheelsvg" viewBox="-140 -140 280 280"><defs>';
+  P.forEach((c, k) => { s += '<radialGradient id="wg' + k + '" cx="0" cy="0" r="' + R + '" gradientUnits="userSpaceOnUse"><stop offset="0.12" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></radialGradient>'; });
+  s += '<linearGradient id="wgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83d"/><stop offset="1" stop-color="#b9770e"/></linearGradient>' +
+    '<radialGradient id="whub"><stop offset="0" stop-color="#fff8d6"/><stop offset=".6" stop-color="#ffc83d"/><stop offset="1" stop-color="#c98a0b"/></radialGradient></defs>';
+  s += '<circle r="136" fill="#150f33"/><circle r="132" fill="none" stroke="url(#wgold)" stroke-width="9"/>';
+  segs.forEach((lb, i) => {
+    const p0 = pt(R, i * a - 90), p1 = pt(R, (i + 1) * a - 90);
+    s += '<path d="M0 0 L' + p0[0] + " " + p0[1] + " A" + R + " " + R + " 0 " + (a > 180 ? 1 : 0) + " 1 " + p1[0] + " " + p1[1] + ' Z" fill="url(#wg' + (i % P.length) + ')" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>';
+    const m = String(lb).match(/^(\S*?[^\w\s\d%+.,А-Яа-яЁёӢӣҒғҚқӮӯҲҳҶҷ-]\S*)\s+(.*)$/u), ic = m ? m[1] : "", tx = (m ? m[2] : String(lb)).trim();
+    const w = tx.split(" "); let l1 = "", l2 = ""; w.forEach(x => { if ((l1 + " " + x).trim().length <= 10 || !l1) l1 = (l1 + " " + x).trim(); else l2 = (l2 + " " + x).trim(); });
+    if (l2.length > 10) l2 = l2.slice(0, 9) + "…"; if (l1.length > 11) l1 = l1.slice(0, 10) + "…";
+    const am = (i + .5) * a - 90, flip = (((am % 360) + 360) % 360) > 90 && (((am % 360) + 360) % 360) < 270, X = flip ? -36 : 36;
+    s += '<g transform="rotate(' + am + ')">' + (ic ? '<text x="100" y="1" font-size="17" text-anchor="middle" dominant-baseline="middle" transform="rotate(' + (flip ? -90 : 90) + ' 100 0)">' + esc(ic) + "</text>" : "") +
+      '<g' + (flip ? ' transform="rotate(180)"' : "") + '><text x="' + X + '" font-size="10.5" font-weight="800" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="2.2" paint-order="stroke" dominant-baseline="middle"' + (flip ? ' text-anchor="end"' : "") + '><tspan x="' + X + '" dy="' + (l2 ? "-5.5" : "0") + '">' + esc(l1) + "</tspan>" + (l2 ? '<tspan x="' + X + '" dy="11">' + esc(l2) + "</tspan>" : "") + "</text></g></g>";
+  });
+  for (let k = 0; k < 20; k++) { const q = pt(132, k * 18); s += '<circle class="bulb b' + (k % 2) + '" cx="' + q[0] + '" cy="' + q[1] + '" r="3.2"/>'; }
+  return s + '<circle r="24" fill="#150f33"/><circle r="20" fill="url(#whub)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><text font-size="19" text-anchor="middle" dominant-baseline="central">⭐</text></svg>';
 }
 function wheelView() {
   const segs = S.prizes;
-  return "<h3>🎡 " + t("wheel") + '</h3><div class="wheelbox"><div class="ptr">🔻</div>' + wheelSVG(segs) + '</div><div class="center" id="wres">' + (S.wheel_left > 0 ? '<div class="sub">' + t("wheelwait") + " " + dur(S.wheel_left) + "</div>" : '<button class="btn g" data-act="spin">🎡 ' + t("spin") + "</button>") + "</div>";
+  return '<div class="wtitle">🎡 ' + t("wheel") + '</div><div class="center sub">' + t("wheelsub") + '</div><div class="wheelbox"><svg class="ptr" viewBox="0 0 40 46"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#e59a00"/></linearGradient></defs><path d="M20 44 L4 8 Q20 -2 36 8 Z" fill="url(#pg)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="15" r="4.5" fill="#d6246e"/></svg>' + wheelSVG(segs) + '</div><div class="center" id="wres">' + (S.wheel_left > 0 ? '<div class="wwait">⏳ ' + t("wheelwait") + " " + dur(S.wheel_left) + "</div>" : '<button class="btn g wspin" data-act="spin">🎡 ' + t("spin") + "</button>") + "</div>";
 }
 
 /* ---------- actions ---------- */
@@ -420,7 +454,7 @@ const acts = {
   async spin() { if (busy) return; busy = true; const j = await call("wheel"); busy = false; if (j.error) return toast(j.error, 1);
     const svg = document.getElementById("wheelsvg"), a = 360 / j.segments.length; svg.style.transform = "rotate(" + (360 * 6 - (j.index + .5) * a) + "deg)";
     document.getElementById("wres").innerHTML = ""; hap("medium");
-    setTimeout(() => { document.getElementById("wres").innerHTML = '<div class="name">' + (j.kind === "none" ? "😅" : t("prize")) + "</div><b>" + esc(j.label) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button>"; hap("heavy"); if (j.kind !== "none") confetti(); }, 4400); },
+    setTimeout(() => { document.getElementById("wres").innerHTML = j.kind === "none" ? '<div class="wlose">' + esc(j.label) + '</div><button class="btn p" data-act="done">' + t("close") + "</button>" : '<div class="wwin"><span>🎉</span><small>' + t("prize") + "</small><b>" + esc(j.label) + '</b></div><button class="btn g" data-act="done">' + t("close") + "</button>"; hap("heavy"); if (j.kind !== "none") confetti(); }, 4400); },
   async promo() { const v = document.getElementById("promo").value; const j = await call("promo", { code: v }); if (j.error) return toast(j.error, 1);
     if (j.kind === "discount") { toast("✅ " + t("sale") + " " + j.pct + "%"); reload(); }
     else { sheet("<h3>🎁 " + esc(j.gift) + '</h3><div class="sub">' + t("giftuid") + '</div><input id="gu" inputmode="numeric" placeholder="' + esc(t("uidph")) + '"><div class="sp"></div><button class="btn g" data-act="giftgo" data-c="' + esc(j.code) + '">' + t("claim") + "</button>"); } },
