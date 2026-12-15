@@ -148,6 +148,17 @@ backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#fff;text-shad
 html:not(.light) .page>.hero::after{display:none}
 html:not(.light) .nav div{color:#fff}
 html:not(.light) .nav div.on{background:rgba(255,255,255,.14)}
+
+/* шаффофӣ ва видеои равшан */
+.cp{color:var(--ok);font-weight:800;text-decoration:underline}
+html:not(.light) #bgv{opacity:1;filter:none}
+html:not(.light) .card,html:not(.light) .page>.hero,html:not(.light) .game,html:not(.light) .banner,html:not(.light) .nav,html:not(.light) .btn{
+background:rgba(255,255,255,.02)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not(.light) .ov{background:rgba(0,0,0,.1)}
+html:not(.light) .sheet{background:rgba(13,11,31,.3)}
+html:not(.light) .prod,html:not(.light) .pre,html:not(.light) input,html:not(.light) textarea{background:rgba(0,0,0,.3)}
+html:not(.light) .sheet{text-shadow:0 1px 4px rgba(0,0,0,.9)}
+body:has(.ov) #app,body:has(.ov) #nav{visibility:hidden}
 </style>
 </head>
 <body>
@@ -163,7 +174,7 @@ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor && tg.setHeaderColor(
 const API = (new URLSearchParams(location.search).get("api") || "").replace(/\/$/, "");
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
              set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-let S = null, tab = "home", lang = LS.get("lang", "tg"), light = LS.get("light", "0") === "1", sound = LS.get("sound", "1") === "1";
+let S = null, tab = "home", lang = LS.get("lang", "tg"), light = LS.get("light", "0") === "1", sound = false;
 let hTab = "orders", hFilter = "all", fTop = "month", busy = false;
 let musicOn = LS.get("music", "1") === "1", animOn = LS.get("anim", "1") === "1";
 
@@ -177,7 +188,7 @@ const TX = {
   notop:"Ҳоло харидор нест. Аввалин шавед! 🔥", profile:"Профиль", spent:"Ҳамагӣ харҷ шуд", level:"Дараҷа", tonext:"То %s боз %s лозим",
   lang:"Забон", dark:"Режими торик", sounds:"Овозҳо", promo:"Промокод", promoph:"Промокодро нависед", apply:"Татбиқ", bday:"Зодрӯз",
   bdayph:"рӯз.моҳ, масалан 25.03", save:"Сабт", uidph:"UID-и бозингар", uid:"UID-и бозингар", choose:"Маҳсулотро интихоб кунед", order:"Фармоиш додан",
-  frombal:"Аз баланс пардохт", byshot:"Бо скриншот пардохт", send:"Фиристодан", pick:"Скриншотро интихоб кунед", amount:"Маблағ", cont:"Идома",
+  frombal:"Аз баланс пардохт", byshot:"Пардохт бо Душанбе Сити / Алиф Моби", send:"Фиристодан", pick:"Скриншотро интихоб кунед", amount:"Маблағ", cont:"Идома",
   okq:"✅ Қабул шуд! Админ ба зудӣ месанҷад.", paid:"✅ Аз баланс пардохт шуд! Админ ба зудӣ иҷро мекунад.", neterr:"Алоқа нест. Боз кӯшиш кунед.",
   nobot:"Ботро аз тугмаи «Меню» дубора кушоед.", close:"Пӯшидан", back:"Бозгашт", uidbad:"UID-ро дуруст ворид кунед (5–15 рақам)",
   pickprod:"Маҳсулотро интихоб кунед", nogames:"Ҳоло маҳсулот нест.", sale:"Тахфиф", wheelhint:"Ҷоизаҳо", chan:"Канали мо", giftuid:"UID-и бозӣ барои тӯҳфа",
@@ -191,7 +202,7 @@ const TX = {
   notop:"Пока нет покупателей. Станьте первым! 🔥", profile:"Профиль", spent:"Всего потрачено", level:"Уровень", tonext:"До %s ещё %s",
   lang:"Язык", dark:"Тёмная тема", sounds:"Звуки", promo:"Промокод", promoph:"Введите промокод", apply:"Применить", bday:"День рождения",
   bdayph:"день.месяц, например 25.03", save:"Сохранить", uidph:"UID игрока", uid:"UID игрока", choose:"Выберите товар", order:"Заказать",
-  frombal:"Оплатить с баланса", byshot:"Оплатить скриншотом", send:"Отправить", pick:"Выберите скриншот", amount:"Сумма", cont:"Продолжить",
+  frombal:"Оплатить с баланса", byshot:"Оплатить: Душанбе Сити / Алиф Моби", send:"Отправить", pick:"Выберите скриншот", amount:"Сумма", cont:"Продолжить",
   okq:"✅ Принято! Админ скоро проверит.", paid:"✅ Оплачено с баланса! Админ скоро выполнит.", neterr:"Нет связи. Попробуйте снова.",
   nobot:"Откройте бота заново через кнопку «Меню».", close:"Закрыть", back:"Назад", uidbad:"Введите UID правильно (5–15 цифр)",
   pickprod:"Выберите товар", nogames:"Пока нет товаров.", sale:"Скидка", wheelhint:"Призы", chan:"Наш канал", giftuid:"UID игры для подарка",
@@ -230,7 +241,7 @@ function vipBar() {
 function hdrIcon() {
   const st = "width:42px;height:42px;font-size:18px;background:var(--card2)";
   if (S.music && S.music.on) return '<div class="ava' + (musicOn ? " mus" : "") + '" style="' + st + '" data-act="music">' + (musicOn ? "🎵" : "🔇") + "</div>";
-  return '<div class="ava" style="' + st + '" data-act="sound">' + (sound ? "🔊" : "🔇") + "</div>";
+  return "";
 }
 function vHome() {
   const m = S.me;
@@ -252,7 +263,7 @@ function vHist() {
     h += '<div class="chips">' + Object.keys(F).map(k => '<div class="chip ' + (hFilter === k ? "on" : "") + '" data-act="hfilter" data-v="' + k + '">' + F[k] + "</div>").join("") + "</div>";
     const list = S.orders.filter(o => hFilter === "all" || (hFilter === "cancel" ? (o.status === "rejected" || o.status === "cancelled") : o.status === hFilter));
     if (!list.length) return h + '<div class="card empty">📦<br>' + t("noorders") + '<div class="sp"></div><button class="btn p" data-act="tab" data-v="home">🛒</button></div>';
-    h += '<div class="card">' + list.map(o => '<div class="item"><div><b>#' + o.id + " " + esc(o.title) + '</b><span class="sub">' + esc(o.game) + " · UID " + esc(o.uid) + " · " + dt(o.t) + "</span><br>" + stLabel(o.status) + orderBtns(o) + '</div><b>' + fmt(o.price) + "</b></div>").join("") + "</div>";
+    h += '<div class="card">' + list.map(o => '<div class="item"><div><b>#' + o.id + " " + esc(o.title) + '</b><span class="sub">' + esc(o.game) + " · " + idText(o.uid) + " · " + dt(o.t) + "</span><br>" + stLabel(o.status) + orderBtns(o) + '</div><b>' + fmt(o.price) + "</b></div>").join("") + "</div>";
   } else {
     const items = S.fin.map(f => ({ t: f.t, a: f.d, r: f.r })).concat(S.topups.filter(x => x.s === "wait").map(x => ({ t: x.t, a: x.a, r: "⏳ " + t("topup") + " #" + x.id, pend: 1 })));
     items.sort((a, b) => b.t - a.t);
@@ -292,7 +303,6 @@ function vSet() {
   h += '<div class="card"><div class="set"><div class="ic">🌐</div><div class="grow"><b>' + t("lang") + '</b></div><div class="seg"><div class="' + (lang === "tg" ? "on" : "") + '" data-act="lang" data-v="tg">Тоҷикӣ</div><div class="' + (lang === "ru" ? "on" : "") + '" data-act="lang" data-v="ru">Русский</div></div></div>' +
     '<div class="set"><div class="ic">🌙</div><div class="grow"><b>' + t("dark") + "</b></div>" + sw(!light, "theme") + "</div>" +
     (S.music && S.music.on ? '<div class="set"><div class="ic">🎵</div><div class="grow"><b>' + t("music") + "</b></div>" + sw(musicOn, "music") + "</div>" : "") +
-    '<div class="set"><div class="ic">🔊</div><div class="grow"><b>' + t("sounds") + "</b></div>" + sw(sound, "sound") + "</div>" +
     '<div class="set"><div class="ic">✨</div><div class="grow"><b>' + t("anim") + "</b></div>" + sw(animOn, "anim") + "</div></div>";
   if (S.support) h += '<div class="card"><div class="set" data-act="support"><div class="ic">💬</div><div class="grow"><b>' + t("support") + "</b></div>›</div>" + (S.channel ? '<div class="set" data-act="channel"><div class="ic">📢</div><div class="grow"><b>' + t("chan") + "</b></div>›</div>" : "") + "</div>";
   if (S.admin) h += '<div class="card"><div class="set" data-act="admin"><div class="ic">⚙️</div><div class="grow"><b>' + t("admin") + "</b></div>›</div></div>";
@@ -312,19 +322,23 @@ function render() {
 function sheet(html) { document.getElementById("layer").innerHTML = '<div class="ov" data-act="ovclose"><div class="sheet"><div class="x" data-act="close">✕</div>' + html + "</div></div>"; }
 function closeSheet() { document.getElementById("layer").innerHTML = ""; }
 let SH = null;
+const isStars = n => /звезд|ситора|stars?\b|⭐/i.test(n || "");
+const myUser = () => { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && u.username ? "@" + u.username : ""; };
+const idText = v => (String(v).startsWith("@") ? "" : "UID ") + esc(v);
+function payHtml(s) { return esc(s).replace(/\+?\d[\d ]{6,}\d/g, m => '<span class="cp" data-act="cpn" data-v="' + m.replace(/ /g, "") + '">' + m + " 📋</span>"); }
 function shopView() {
   const g = SH.game; let sel = g.prods.find(p => p.id === SH.pid);
   let h = "<h3>" + esc(g.name) + "</h3>";
   if (SH.step === 1) {
-    h += '<div class="sub">' + t("uid") + '</div><input id="guid" inputmode="numeric" placeholder="' + esc(t("uidph")) + '" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.replace(/\\D/g,\'\');this.value=SH.uid">' +
-      '<div class="prods">' + g.prods.map(p => '<div class="prod ' + (p.id === SH.pid ? "on" : "") + '" data-act="pick" data-p="' + p.id + '"><b>' + esc(p.t) + "</b>" + (p.o > p.p ? "<s>" + fmt(p.o) + "</s>" : "") + '<span class="pr">' + fmt(p.p) + "</span></div>").join("") + "</div>" +
-      '<input id="gpromo" placeholder="🎟 ' + esc(t("promoph")) + '" value="' + esc(SH.promo) + '" style="text-transform:uppercase" oninput="SH.promo=this.value">' +
+    if (isStars(g.name)) h += '<div class="sub">@username-и Telegram</div><input id="guid" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@username" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.trim()">';
+    else h += '<div class="sub">' + t("uid") + '</div><input id="guid" inputmode="numeric" placeholder="' + esc(t("uidph")) + '" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.replace(/\\D/g,\'\');this.value=SH.uid">';
+    h += '<div class="prods">' + g.prods.map(p => '<div class="prod ' + (p.id === SH.pid ? "on" : "") + '" data-act="pick" data-p="' + p.id + '"><b>' + esc(p.t) + "</b>" + (p.o > p.p ? "<s>" + fmt(p.o) + "</s>" : "") + '<span class="pr">' + fmt(p.p) + "</span></div>").join("") + "</div>" +
       '<div class="sp"></div><button class="btn g" data-act="next" ' + (sel ? "" : "disabled") + ">" + (sel ? t("order") + " — " + fmt(sel.p) : t("pickprod")) + "</button>";
   } else if (SH.step === 2) {
-    h += '<div class="card"><b>' + esc(sel.title || sel.t) + "</b><br>UID " + esc(SH.uid) + '<br><b style="color:var(--ok)">' + fmt(sel.p) + '</b></div><div class="sub">' + t("yourbal") + ": " + fmt(S.bal) + "</div>" +
-      '<div class="sp"></div><button class="btn g" data-act="paybal">💰 ' + t("frombal") + '</button><div class="sp"></div><button class="btn p" data-act="payshot">📸 ' + t("byshot") + "</button>";
+    h += '<div class="card"><b>' + esc(sel.title || sel.t) + "</b><br>" + idText(SH.uid) + '<br><b style="color:var(--ok)">' + fmt(sel.p) + '</b></div><div class="sub">' + t("yourbal") + ": " + fmt(S.bal) + "</div>" +
+      '<div class="sp"></div><button class="btn g" data-act="paybal">💰 ' + t("frombal") + '</button><div class="sp"></div><button class="btn p" data-act="payshot">💳 ' + t("byshot") + "</button>";
   } else if (SH.step === 3) {
-    h += '<div class="sub">' + t("payinfo") + " · #" + SH.oid + '</div><div class="pre">' + esc(SH.payment) + "</div>" + fileBlock("shop");
+    h += '<div class="sub">' + t("payinfo") + " · #" + SH.oid + '</div><div class="pre">' + payHtml(SH.payment) + "</div>" + fileBlock("shop");
   } else {
     h += '<div class="center"><div class="big">✅</div><b>' + esc(SH.msg) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button></div>";
   }
@@ -344,7 +358,7 @@ function compress(file) {
 async function onFile(inp, kind) { if (!inp.files[0]) return; try { FILE = await compress(inp.files[0]); } catch (e) { return toast(t("neterr"), 1); } kind === "shop" ? sheet(shopView()) : sheet(topupView()); }
 function topupView() {
   if (TP.step === 1) return "<h3>➕ " + t("topup") + '</h3><div class="chips">' + [10, 25, 50, 100, 200].map(a => '<div class="chip ' + (TP.amount == a ? "on" : "") + '" data-act="tpamt" data-a="' + a + '">' + a + "</div>").join("") + '</div><input id="tpa" inputmode="decimal" placeholder="' + esc(t("amount")) + '" value="' + esc(TP.amount) + '" oninput="TP.amount=this.value"><div class="sp"></div><button class="btn p" data-act="tpnext">' + t("cont") + "</button>";
-  if (TP.step === 2) return "<h3>➕ " + t("topup") + " · " + esc(TP.amount) + " " + esc(S.cur) + '</h3><div class="pre">' + esc(S.payment) + "</div>" + fileBlock("topup");
+  if (TP.step === 2) return "<h3>➕ " + t("topup") + " · " + esc(TP.amount) + " " + esc(S.cur) + '</h3><div class="pre">' + payHtml(S.payment) + "</div>" + fileBlock("topup");
   return '<div class="center"><div class="big">✅</div><b>' + esc(TP.msg) + '</b><div class="sp"></div><button class="btn p" data-act="done">' + t("close") + "</button></div>";
 }
 let TP = null;
@@ -363,7 +377,11 @@ function wheelView() {
 
 /* ---------- actions ---------- */
 function tgLink(u) { if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank"); }
-function copyText(s) { try { navigator.clipboard.writeText(s); } catch (e) { const x = document.createElement("textarea"); x.value = s; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e2) {} x.remove(); } toast(t("copied")); }
+function copyText(s) {
+  const old = () => { const x = document.createElement("textarea"); x.value = s; document.body.appendChild(x); x.select(); try { document.execCommand("copy"); } catch (e) {} x.remove(); };
+  try { navigator.clipboard.writeText(s).catch(old); } catch (e) { old(); }
+  toast(t("copied"));
+}
 const acts = {
   retry() { reload(); },
   tab(d) { tab = d.v; render(); window.scrollTo(0, 0); hap(); },
@@ -377,15 +395,16 @@ const acts = {
   admin() { tgLink("https://t.me/" + S.bot + "?start=a_admin"); setTimeout(() => tg && tg.close(), 500); },
   share() { tgLink("https://t.me/share/url?url=" + encodeURIComponent(S.ref.link) + "&text=" + encodeURIComponent("🎮")); },
   copy() { copyText(S.ref.link); },
+  cpn(d) { copyText(d.v); },
   ocancel(d) { const ru = lang !== "tg"; sheet("<h3>" + (ru ? "Отменить заказ #" : "Бекор кардани фармоиши #") + +d.o + '?</h3><button class="btn p" data-act="ocancelyes" data-o="' + +d.o + '">' + (ru ? "Да, отменить" : "Ҳа, бекор кун") + "</button>"); },
   async ocancelyes(d) { if (busy) return; busy = true; const j = await call("cancel", { oid: +d.o }); busy = false; closeSheet(); if (j.error) toast(j.error, 1); reload(); },
   async orate(d) { if (busy) return; busy = true; const j = await call("rate", { oid: +d.o, n: +d.n }); busy = false; if (j.error) toast(j.error, 1); reload(); },
   orepeat(d) { const o = S.orders.find(x => x.id == d.o), g = S.games.find(x => x.id === o.gid); if (!g || !g.prods.some(p => p.id === o.pid)) return toast(t("nogames"), 1);
     FILE = null; SH = { game: g, uid: o.uid, pid: o.pid, promo: S.promo || "", step: 1 }; sheet(shopView()); },
   close() { closeSheet(); }, ovclose() { closeSheet(); }, done() { closeSheet(); reload(); },
-  shop(d) { const g = S.games.find(x => x.id == d.g); FILE = null; SH = { game: g, uid: S.uid || "", pid: 0, promo: S.promo || "", step: 1 }; sheet(shopView()); hap(); },
+  shop(d) { const g = S.games.find(x => x.id == d.g); FILE = null; SH = { game: g, uid: isStars(g.name) ? myUser() : (S.uid || ""), pid: 0, promo: S.promo || "", step: 1 }; sheet(shopView()); hap(); },
   pick(d) { SH.pid = +d.p; sheet(shopView()); },
-  next() { if (!/^\d{5,15}$/.test(SH.uid)) return toast(t("uidbad"), 1); SH.step = 2; const p = SH.game.prods.find(x => x.id === SH.pid); SH.game = Object.assign({}, SH.game); SH.title = p.t; sheet(shopView()); },
+  next() { if (isStars(SH.game.name)) { if (!/^@?[A-Za-z]\w{3,31}$/.test(SH.uid)) return toast("@username-ро дуруст нависед", 1); SH.uid = "@" + SH.uid.replace(/^@/, ""); } else if (!/^\d{5,15}$/.test(SH.uid)) return toast(t("uidbad"), 1); SH.step = 2; const p = SH.game.prods.find(x => x.id === SH.pid); SH.game = Object.assign({}, SH.game); SH.title = p.t; sheet(shopView()); },
   async paybal() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "balance" }); busy = false;
     if (j.error) return toast(j.error, 1); SH.step = 4; SH.msg = t("paid"); sheet(shopView()); hap("medium"); confetti(); },
   async payshot() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "receipt" }); busy = false;
