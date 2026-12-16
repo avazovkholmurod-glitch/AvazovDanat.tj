@@ -183,6 +183,8 @@ html.light .nav div.on{color:#fff;background:linear-gradient(135deg,#8f6bff,#5b3
 .wwin{padding:14px 10px;border-radius:20px;margin-bottom:12px;background:linear-gradient(135deg,rgba(255,200,61,.22),rgba(255,120,40,.16));border:1px solid rgba(255,200,61,.5);animation:pop .5s both}
 .wwin span{font-size:44px;display:block}.wwin small{display:block;color:var(--hint);margin-top:2px}.wwin b{display:block;font-size:20px;margin-top:4px;color:#ffd86b}
 .wlose{padding:14px;border-radius:18px;margin-bottom:12px;background:rgba(255,255,255,.07);font-weight:700;line-height:1.4;animation:pop .4s both}
+.nick{min-height:22px;margin:6px 2px 0;font-weight:700;font-size:14px}
+.nick.ok{color:var(--ok)}.nick.bad{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -343,6 +345,18 @@ function render() {
 function sheet(html) { document.getElementById("layer").innerHTML = '<div class="ov" data-act="ovclose"><div class="sheet"><div class="x" data-act="close">✕</div>' + html + "</div></div>"; }
 function closeSheet() { document.getElementById("layer").innerHTML = ""; }
 let SH = null;
+let chkT = 0, chkSeq = 0;
+function chk() {
+  clearTimeout(chkT); const el = document.getElementById("gnick"); SH.nick = "";
+  if (el) { el.className = "nick"; el.textContent = ""; }
+  if (!SH || !SH.game || isStars(SH.game.name) || !/^\d{8,12}$/.test(SH.uid)) return;
+  chkT = setTimeout(async () => {
+    const my = ++chkSeq, uid = SH.uid, j = await call("check", { gid: SH.game.id, uid });
+    if (my !== chkSeq || uid !== SH.uid) return; const e = document.getElementById("gnick");
+    if (j.state === "ok") { SH.nick = j.name; if (e) { e.className = "nick ok"; e.textContent = "✅ " + j.name + (j.region ? " · " + j.region : ""); } }
+    else if (j.state === "bad" && e) { e.className = "nick bad"; e.textContent = "⚠️ UID ёфт нашуд. Санҷед."; }
+  }, 600);
+}
 const isStars = n => /звезд|ситора|stars?\b|⭐/i.test(n || "");
 const myUser = () => { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; return u && u.username ? "@" + u.username : ""; };
 const idText = v => (String(v).startsWith("@") ? "" : "UID ") + esc(v);
@@ -352,11 +366,11 @@ function shopView() {
   let h = "<h3>" + esc(g.name) + "</h3>";
   if (SH.step === 1) {
     if (isStars(g.name)) h += '<div class="sub">@username-и Telegram</div><input id="guid" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@username" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.trim()">';
-    else h += '<div class="sub">' + t("uid") + '</div><input id="guid" inputmode="numeric" placeholder="' + esc(t("uidph")) + '" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.replace(/\\D/g,\'\');this.value=SH.uid">';
+    else h += '<div class="sub">' + t("uid") + '</div><input id="guid" inputmode="numeric" placeholder="' + esc(t("uidph")) + '" value="' + esc(SH.uid) + '" oninput="SH.uid=this.value.replace(/\\D/g,\'\');this.value=SH.uid;chk()"><div id="gnick" class="nick"></div>';
     h += '<div class="prods">' + g.prods.map(p => '<div class="prod ' + (p.id === SH.pid ? "on" : "") + '" data-act="pick" data-p="' + p.id + '"><b>' + esc(p.t) + "</b>" + (p.o > p.p ? "<s>" + fmt(p.o) + "</s>" : "") + '<span class="pr">' + fmt(p.p) + "</span></div>").join("") + "</div>" +
       '<div class="sp"></div><button class="btn g" data-act="next" ' + (sel ? "" : "disabled") + ">" + (sel ? t("order") + " — " + fmt(sel.p) : t("pickprod")) + "</button>";
   } else if (SH.step === 2) {
-    h += '<div class="card"><b>' + esc(sel.title || sel.t) + "</b><br>" + idText(SH.uid) + '<br><b style="color:var(--ok)">' + fmt(sel.p) + '</b></div><div class="sub">' + t("yourbal") + ": " + fmt(S.bal) + "</div>" +
+    h += '<div class="card"><b>' + esc(sel.title || sel.t) + "</b><br>" + idText(SH.uid) + (SH.nick ? "<br>👤 <b>" + esc(SH.nick) + "</b>" : "") + '<br><b style="color:var(--ok)">' + fmt(sel.p) + '</b></div><div class="sub">' + t("yourbal") + ": " + fmt(S.bal) + "</div>" +
       '<div class="sp"></div><button class="btn g" data-act="paybal">💰 ' + t("frombal") + '</button><div class="sp"></div><button class="btn p" data-act="payshot">💳 ' + t("byshot") + "</button>";
   } else if (SH.step === 3) {
     h += '<div class="sub">' + t("payinfo") + " · #" + SH.oid + '</div><div class="pre">' + payHtml(SH.payment) + "</div>" + fileBlock("shop");
@@ -436,9 +450,9 @@ const acts = {
   orepeat(d) { const o = S.orders.find(x => x.id == d.o), g = S.games.find(x => x.id === o.gid); if (!g || !g.prods.some(p => p.id === o.pid)) return toast(t("nogames"), 1);
     FILE = null; SH = { game: g, uid: o.uid, pid: o.pid, promo: S.promo || "", step: 1 }; sheet(shopView()); },
   close() { closeSheet(); }, ovclose() { closeSheet(); }, done() { closeSheet(); reload(); },
-  shop(d) { const g = S.games.find(x => x.id == d.g); FILE = null; SH = { game: g, uid: isStars(g.name) ? myUser() : (S.uid || ""), pid: 0, promo: S.promo || "", step: 1 }; sheet(shopView()); hap(); },
+  shop(d) { const g = S.games.find(x => x.id == d.g); FILE = null; SH = { game: g, uid: isStars(g.name) ? myUser() : (S.uid || ""), pid: 0, promo: S.promo || "", step: 1, nick: "" }; sheet(shopView()); hap(); chk(); },
   pick(d) { SH.pid = +d.p; sheet(shopView()); },
-  next() { if (isStars(SH.game.name)) { if (!/^@?[A-Za-z]\w{3,31}$/.test(SH.uid)) return toast("@username-ро дуруст нависед", 1); SH.uid = "@" + SH.uid.replace(/^@/, ""); } else if (!/^\d{5,15}$/.test(SH.uid)) return toast(t("uidbad"), 1); SH.step = 2; const p = SH.game.prods.find(x => x.id === SH.pid); SH.game = Object.assign({}, SH.game); SH.title = p.t; sheet(shopView()); },
+  next() { clearTimeout(chkT); if (isStars(SH.game.name)) { if (!/^@?[A-Za-z]\w{3,31}$/.test(SH.uid)) return toast("@username-ро дуруст нависед", 1); SH.uid = "@" + SH.uid.replace(/^@/, ""); } else if (!/^\d{5,15}$/.test(SH.uid)) return toast(t("uidbad"), 1); SH.step = 2; const p = SH.game.prods.find(x => x.id === SH.pid); SH.game = Object.assign({}, SH.game); SH.title = p.t; sheet(shopView()); },
   async paybal() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "balance" }); busy = false;
     if (j.error) return toast(j.error, 1); SH.step = 4; SH.msg = t("paid"); sheet(shopView()); hap("medium"); confetti(); },
   async payshot() { if (busy) return; busy = true; const j = await call("order", { gid: SH.game.id, pid: SH.pid, uid: SH.uid, promo: SH.promo, pay: "receipt" }); busy = false;
